@@ -1,8 +1,8 @@
 import { imageUrl } from './api.js';
-import { matches } from './filter.js';
+import { kindLabels, matches } from './filter.js';
 import { countUp, playClass, reducedMotion, sparkleAround } from './fx.js';
 import { state } from './state.js';
-import { h, replaceChildren, swatch } from './util.js';
+import { colorList, h, replaceChildren } from './util.js';
 
 // Keeps the photos of recently touched angels in the browser cache so the preview never flickers when it turns.
 const preloaded = new Map();
@@ -52,6 +52,8 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
     const heightEl = h('dd', { class: 'fact-height' });
     const colorEl = h('dd', { class: 'fact-color' });
     const materialEl = h('dd', { class: 'fact-material' });
+    const kindEl = h('dd', { class: 'fact-kind' });
+    const kindRow = h('div', { class: 'kind-row' }, h('dt', {}, 'Kind'), kindEl);
     const actions = h('div', { class: 'card-actions' });
     const inner = h(
       'div',
@@ -63,12 +65,13 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
         h('div', {}, h('dt', {}, 'Height'), heightEl),
         h('div', {}, h('dt', {}, 'Color'), colorEl),
         h('div', {}, h('dt', {}, 'Material'), materialEl),
+        kindRow,
       ),
       actions,
       h('span', { class: 'glare', 'aria-hidden': 'true' }),
     );
     const el = h('article', { class: 'card', dataset: { id: angel.id } }, inner);
-    const entry = { angel, el, inner, img, badge, photo, heightEl, colorEl, materialEl, actions, hideTimer: 0 };
+    const entry = { angel, el, inner, img, badge, photo, heightEl, colorEl, materialEl, kindEl, kindRow, actions, hideTimer: 0 };
 
     // A card only shows the cover. Turning the photos happens in the preview.
     photo.addEventListener('click', () => onOpen(entry.angel));
@@ -119,8 +122,11 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
   function paintFacts(entry) {
     const { angel } = entry;
     entry.heightEl.textContent = `${angel.height} cm`;
-    replaceChildren(entry.colorEl, swatch(angel.color), angel.color);
+    replaceChildren(entry.colorEl, colorList(angel.color));
     entry.materialEl.textContent = angel.material;
+    const kinds = kindLabels(angel.kinds);
+    entry.kindEl.textContent = kinds.join(', ');
+    entry.kindRow.hidden = kinds.length === 0;
     entry.photo.setAttribute('aria-label', `Open angel photo: ${angel.height} cm, ${angel.color}, ${angel.material}`);
   }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { countText, emptyFilter, isInverted, matches, parseBound, uniqueValues } from '../public/js/filter.js';
+import { countText, emptyFilter, isInverted, kindLabels, matches, parseBound, splitList, uniqueValues } from '../public/js/filter.js';
 import { DRAG_THRESHOLD, indexFromDrag, wrap } from '../public/js/rotation.js';
 
 const sample = [
@@ -61,6 +61,66 @@ describe('search', () => {
     const values = uniqueValues([...sample, { height: 1, color: 'GOLD', material: 'Wood' }], 'color');
     assert.deepEqual(values, ['blue', 'gold', 'green', 'pink', 'red', 'silver']);
   });
+});
+
+describe('lists of colors and materials', () => {
+  it('splits on commas, trims and drops empty items', () => {
+    assert.deepEqual(splitList('red, gold'), ['red', 'gold']);
+    assert.deepEqual(splitList(' red ,, gold , '), ['red', 'gold']);
+    assert.deepEqual(splitList('blue'), ['blue']);
+    assert.deepEqual(splitList(''), []);
+    assert.deepEqual(splitList(undefined), []);
+  });
+
+  it('does not split inside brackets', () => {
+    assert.deepEqual(splitList('rgb(1, 2, 3), blue'), ['rgb(1, 2, 3)', 'blue']);
+    assert.deepEqual(splitList('hsl(0 100% 50% / 50%),red'), ['hsl(0 100% 50% / 50%)', 'red']);
+    assert.deepEqual(splitList('rgb(1, 2'), ['rgb(1, 2'], 'unbalanced brackets do not lose text');
+  });
+
+  it('searching for several colors needs all of them, in any order', () => {
+    const angels = [
+      { height: 1, color: 'red, gold', material: 'wood' },
+      { height: 2, color: 'gold, red, blue', material: 'wood, glass' },
+      { height: 3, color: 'red', material: 'glass' },
+      { height: 4, color: 'dark red, gold', material: 'wood' },
+    ];
+    const found = (f) => angels.filter((a) => matches(a, { ...emptyFilter(), ...f })).map((a) => a.height);
+    assert.deepEqual(found({ color: 'red, gold' }), [1, 2, 4]);
+    assert.deepEqual(found({ color: 'gold,red' }), [1, 2, 4], 'order and spacing do not matter');
+    assert.deepEqual(found({ color: 'red, gold, blue' }), [2]);
+    assert.deepEqual(found({ color: 'red, green' }), []);
+    assert.deepEqual(found({ color: 'RED , Gold' }), [1, 2, 4], 'case does not matter');
+    assert.deepEqual(found({ color: 'red,' }), [1, 2, 3, 4], 'a trailing comma adds no condition');
+    assert.deepEqual(found({ color: ',' }), [1, 2, 3, 4]);
+    assert.deepEqual(found({ material: 'wood, glass' }), [2], 'the same for materials');
+    assert.deepEqual(found({ color: 'red, gold', material: 'wood' }), [1, 2, 4], 'combined with other criteria using "and"');
+  });
+
+  it('search finds any color of a list, and suggestions offer each color once', () => {
+    const angels = [{ height: 1, color: 'red, gold', material: 'wood' }, { height: 2, color: 'Gold', material: 'glass, wood' }];
+    assert.equal(angels.filter((a) => matches(a, { ...emptyFilter(), color: 'gold' })).length, 2);
+    assert.equal(angels.filter((a) => matches(a, { ...emptyFilter(), color: 'red' })).length, 1);
+    assert.deepEqual(uniqueValues(angels, 'color'), ['gold', 'red']);
+    assert.deepEqual(uniqueValues(angels, 'material'), ['glass', 'wood']);
+  });
+});
+
+describe('kind filter', () => {
+  const angels = [
+    { height: 1, color: 'a', material: 'b', kinds: ['hanging'] },
+    { height: 2, color: 'a', material: 'b', kinds: ['hanging', 'magnet'] },
+    { height: 3, color: 'a', material: 'b', kinds: ['standing'] },
+    { height: 4, color: 'a', material: 'b', kinds: [] },
+  ];
+  const run = (kinds, extra = {}) => angels.filter((a) => matches(a, { ...emptyFilter(), kinds, ...extra })).map((a) => a.height);
+
+  it('shows everything when no kind is chosen', () => assert.deepEqual(run([]), [1, 2, 3, 4]));
+  it('one kind matches angels that have it, among others too', () => assert.deepEqual(run(['hanging']), [1, 2]));
+  it('several kinds mean "any of them"', () => assert.deepEqual(run(['magnet', 'standing']), [2, 3]));
+  it('combines with the other criteria using "and"', () => assert.deepEqual(run(['hanging'], { min: 2 }), [2]));
+  it('angels without kinds never match a chosen kind', () => assert.deepEqual(run(['standing', 'hanging', 'magnet']), [1, 2, 3]));
+  it('has display labels in a fixed order', () => assert.deepEqual(kindLabels(['magnet', 'hanging']), ['Hanging', 'Magnet']));
 });
 
 describe('turntable', () => {

@@ -42,14 +42,27 @@
           <span>Height (cm)</span>
           <input type="number" id="add-height" min="1" step="1" inputmode="numeric" required>
         </label>
-        <label class="field">
-          <span>Color</span>
-          <input type="text" id="add-color" list="color-options" autocomplete="off" required>
-        </label>
+        <div class="field">
+          <span id="add-color-label">Color</span>
+          <input type="text" id="add-color" autocomplete="off" required>
+          <small>Tick colors, or type your own and press Enter.</small>
+        </div>
         <label class="field">
           <span>Material</span>
           <input type="text" id="add-material" list="material-options" autocomplete="off" required>
+          <small>Several? Separate them with commas.</small>
         </label>
+        <div class="field kinds">
+          <span>Kind</span>
+          <details class="dropdown" id="add-kinds" data-empty="None">
+            <summary><span class="sr-only">Kind: </span><span class="dd-value">None</span></summary>
+            <div class="menu">
+              <label class="check"><input type="checkbox" value="hanging"> Hanging</label>
+              <label class="check"><input type="checkbox" value="standing"> Standing</label>
+              <label class="check"><input type="checkbox" value="magnet"> Magnet</label>
+            </div>
+          </details>
+        </div>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" id="add-submit">Add</button>
         </div>
@@ -64,10 +77,10 @@
           <span>Material</span>
           <input type="search" id="find-material" list="material-options" autocomplete="off">
         </label>
-        <label class="field">
-          <span>Color</span>
-          <input type="search" id="find-color" list="color-options" autocomplete="off">
-        </label>
+        <div class="field">
+          <span id="find-color-label">Color</span>
+          <input type="text" id="find-color" autocomplete="off">
+        </div>
         <label class="field">
           <span>Height from (cm)</span>
           <input type="number" id="find-min" inputmode="numeric" step="any">
@@ -76,10 +89,22 @@
           <span>Height to (cm)</span>
           <input type="number" id="find-max" inputmode="numeric" step="any">
         </label>
+        <div class="field kinds">
+          <span>Kind</span>
+          <details class="dropdown" id="find-kinds" data-empty="Any">
+            <summary><span class="sr-only">Kind: </span><span class="dd-value">Any</span></summary>
+            <div class="menu">
+              <label class="check"><input type="checkbox" value="hanging"> Hanging</label>
+              <label class="check"><input type="checkbox" value="standing"> Standing</label>
+              <label class="check"><input type="checkbox" value="magnet"> Magnet</label>
+            </div>
+          </details>
+        </div>
         <div class="form-actions">
           <button type="button" class="btn" id="find-clear">Clear</button>
         </div>
       </form>
+      <p class="tip">Several colors or materials? All of them have to match. For materials, separate them with commas.</p>
       <p class="count" id="find-count" aria-live="polite"></p>
     </section>
 
@@ -95,7 +120,6 @@
 
   <div class="toast" id="toast" role="alert" hidden></div>
 
-  <datalist id="color-options"></datalist>
   <datalist id="material-options"></datalist>
 
   <dialog id="login-dialog" class="modal" aria-labelledby="login-title">
@@ -125,14 +149,25 @@
           <span>Height (cm)</span>
           <input type="number" id="edit-height" min="1" step="1" inputmode="numeric" required>
         </label>
-        <label class="field">
-          <span>Color</span>
-          <input type="text" id="edit-color" list="color-options" autocomplete="off" required>
-        </label>
+        <div class="field">
+          <span id="edit-color-label">Color</span>
+          <input type="text" id="edit-color" autocomplete="off" required>
+        </div>
         <label class="field">
           <span>Material</span>
           <input type="text" id="edit-material" list="material-options" autocomplete="off" required>
         </label>
+        <div class="field kinds">
+          <span>Kind</span>
+          <details class="dropdown" id="edit-kinds" data-empty="None">
+            <summary><span class="sr-only">Kind: </span><span class="dd-value">None</span></summary>
+            <div class="menu">
+              <label class="check"><input type="checkbox" value="hanging"> Hanging</label>
+              <label class="check"><input type="checkbox" value="standing"> Standing</label>
+              <label class="check"><input type="checkbox" value="magnet"> Magnet</label>
+            </div>
+          </details>
+        </div>
       </div>
       <p class="form-message" id="edit-message" role="alert"></p>
       <fieldset class="photos">
@@ -170,6 +205,7 @@
           <div><dt>Height</dt><dd id="v-height"></dd></div>
           <div><dt>Color</dt><dd id="v-color"></dd></div>
           <div><dt>Material</dt><dd id="v-material"></dd></div>
+          <div id="v-kind-row"><dt>Kind</dt><dd id="v-kind"></dd></div>
         </dl>
         <p class="v-pos" id="v-pos" aria-live="polite"></p>
       </aside>

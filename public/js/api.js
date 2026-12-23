@@ -60,7 +60,8 @@ async function request(method, url, { json, body, type } = {}) {
 
 export const imageUrl = (angelId, imageId) => `/api/angels/${angelId}/images/${imageId}`;
 
-const fieldsQuery = ({ height, color, material }) => new URLSearchParams({ height, color, material }).toString();
+const fieldsQuery = ({ height, color, material, kinds = [] }) =>
+  new URLSearchParams({ height, color, material, kinds: kinds.join(',') }).toString();
 
 export const api = {
   session: () => request('GET', '/api/session'),

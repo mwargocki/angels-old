@@ -34,23 +34,25 @@ Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurk
 
 ### FR-1. Przeglądanie galerii
 - Strona galerii jest pod adresem **`/`** i jest publiczna.
-- Karty figurek w siatce (rozmiar kart dopasowuje się do szerokości okna). Każda karta: **okładka (pierwsze zdjęcie)**, **wysokość** (np. „180 cm”), **kolor**, **materiał**.
+- Karty figurek w siatce (rozmiar kart dopasowuje się do szerokości okna). Każda karta: **okładka (pierwsze zdjęcie)**, **wysokość** (np. „180 cm”), **kolor** (przy kilku kolorach każdy z własną próbką), **materiał** i **rodzaj** (tylko jeśli ustawiony).
 - Gdy nie ma żadnych figurek: komunikat „The gallery is empty. Add the first angel above.” (dla gościa wystarczy neutralny komunikat bez „above”).
 - Dane ładują się po wejściu na stronę. Karty pojawiają się z animacją (sekcja 7).
 
 ### FR-2. Wyszukiwanie (dla wszystkich)
 Panel „Find angels” z polami: **materiał**, **kolor**, **wysokość od (cm)**, **wysokość do (cm)**, przycisk „Clear”.
-- Materiał i kolor: dopasowanie po **fragmencie tekstu, bez rozróżniania wielkości liter** („wood” znajdzie „Wooden”, „WOOD” i „oak wood”). Obsługa polskich znaków (małe/duże litery).
+- Materiał i kolor: dopasowanie po **fragmencie tekstu, bez rozróżniania wielkości liter** („wood” znajdzie „Wooden”, „WOOD” i „oak wood”). **Wyszukiwanie po kilku kolorach lub materiałach:** kolory wybiera się na liście z polami wyboru (patrz niżej), materiały wpisuje po przecinku („glass, wood”), a figurka musi mieć **wszystkie** (w dowolnej kolejności, wielkość liter bez znaczenia, końcowy przecinek nic nie dodaje). Obsługa polskich znaków (małe/duże litery).
 - Wysokość: **zakres włączający** (10–15 obejmuje 10 i 15). Puste pole znaczy „bez ograniczenia”. Wolno podać tylko „od” albo tylko „do”.
+- **Rodzaj:** **lista rozwijana** z polami wyboru „Hanging”, „Standing”, „Magnet” (zamknięta pokazuje wybór albo „Any”). Zaznaczenie kilku oznacza „dowolny z nich”. Figurka bez rodzaju nie pasuje do żadnego zaznaczonego. „Clear” odznacza pola.
 - Kryteria łączą się spójnikiem „i” (wszystkie muszą pasować).
 - **Wynik zmienia się na żywo** w trakcie pisania (bez przycisku „Szukaj”).
 - Pokazuj licznik „Showing X of Y”. Gdy „od” jest większe niż „do”, pokaż to w liczniku i pokaż zero wyników. Gdy nic nie pasuje: „No angel matches these filters.” z przyciskiem „Clear filters”.
-- Pola materiału i koloru **podpowiadają wartości, które już są w galerii**.
+- Pole materiału **podpowiada wartości, które już są w galerii** (każdy materiał z listy osobno).
+- **Kolor wybiera się z listy rozwijanej z polami wyboru** (tak samo w wyszukiwarce, w formularzu dodawania i w oknie edycji): lista zawiera kolory, które już są w galerii (każdy raz, posortowane, z próbką). U góry listy jest pole „Type to filter or add”: **wpisanie zawęża listę**, a nazwa spoza listy dodaje się klawiszem Enter lub wierszem „Add „…””. Zamknięta lista pokazuje wybór albo „Any” (wyszukiwarka) lub „None” (formularze). Wartością pola nadal jest tekst „red, gold”.
 - Karty niepasujące do filtra znikają płynnie, pasujące wracają. Nowo dodana figurka niepasująca do aktualnego filtra jest ukryta, a licznik to odzwierciedla.
 - Wyszukiwanie działa **bez logowania** i nie wymaga przeładowania strony.
 
 ### FR-3. Podgląd pełnoekranowy
-- Kliknięcie zdjęcia karty (albo Enter/spacja po wybraniu go klawiaturą) otwiera **podgląd na cały ekran**: duże zdjęcie i obok panel z danymi: wysokość (liczba „narasta” od zera), kolor (z **kolorową próbką**, jeśli wartość jest poprawnym kolorem CSS, np. „blue”), materiał, pozycja „3 / 7”.
+- Kliknięcie zdjęcia karty (albo Enter/spacja po wybraniu go klawiaturą) otwiera **podgląd na cały ekran**: duże zdjęcie i obok panel z danymi: wysokość (liczba „narasta” od zera), kolor (z **kolorową próbką** dla każdego koloru, który jest poprawnym kolorem CSS, np. „blue”), materiał, rodzaj (tylko jeśli ustawiony), pozycja „3 / 7”.
 - Zdjęcie „wylatuje” z karty na ekran, a przy zamknięciu wraca na swoją kartę.
 - **Zamykanie:** przycisk „×”, klawisz Esc, kliknięcie w tło. Zamknięcie nie może zależeć od zakończenia animacji.
 - **Przechodzenie między figurkami:** strzałki po bokach, Shift+← / Shift+→ oraz PageUp/PageDown. Przechodzi się **tylko po figurkach pasujących do aktualnego filtra**, z zawijaniem (po ostatniej pierwsza). Przy jednej figurce strzałek nie ma.
@@ -73,13 +75,13 @@ Panel „Find angels” z polami: **materiał**, **kolor**, **wysokość od (cm)
 - Sesja wygasa po **30 minutach nieaktywności** i kończy się po wylogowaniu.
 
 ### FR-6. Dodawanie figurki (zalogowany)
-- Formularz „Add an angel”: pole **zdjęć** (można wybrać **kilka plików naraz**, do 12, w kolejności obrotu; podpowiedź „Up to 12. Pick them in turntable order: front, side, back, other side… The first is the cover.”), **wysokość (cm)**, **kolor**, **materiał**, przycisk „Add”.
+- Formularz „Add an angel”: pole **zdjęć** (można wybrać **kilka plików naraz**, do 12, w kolejności obrotu; podpowiedź „Up to 12. Pick them in turntable order: front, side, back, other side… The first is the cover.”), **wysokość (cm)**, **kolor** (lista z polami wyboru i własnymi nazwami, podpowiedź „Tick colors, or type your own and press Enter.”), **materiał** (przy kilku wartościach oddzielanych przecinkami, podpowiedź „Several? Separate them with commas.”), **rodzaj** (opcjonalna lista rozwijana z polami wyboru, można zaznaczyć kilka, zamknięta pokazuje wybór albo „None”), przycisk „Add”.
 - Walidacja i reguły danych: sekcja 5. Wybranie więcej niż 12 plików: komunikat „Pick at most 12 photos.”.
 - Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei. Jeśli któreś kolejne zdjęcie się nie powiedzie, figurka zostaje i pokazany jest komunikat „The angel was added, but photo N failed: …”.
 - Po dodaniu: formularz się czyści, nowa karta **„zlatuje z nieba”** z rozbłyskiem i iskrzeniem, strona przewija się do niej.
 
 ### FR-7. Edycja właściwości (zalogowany)
-- Przycisk „Edit” na karcie otwiera okno „Edit properties” z wysokością, kolorem i materiałem. „Save”/„Cancel”.
+- Przycisk „Edit” na karcie otwiera okno „Edit properties” z wysokością, kolorem, materiałem i rodzajem. „Save”/„Cancel”.
 - Po zapisie karta pulsuje, wartość wysokości „przeskakuje” na nową, krótkie iskrzenie. Figurka, która przestała pasować do filtra, płynnie znika.
 
 ### FR-8. Zarządzanie zdjęciami figurki (zalogowany)
@@ -99,10 +101,11 @@ Panel „Find angels” z polami: **materiał**, **kolor**, **wysokość od (cm)
 | Pole | Reguła |
 |---|---|
 | Wysokość | liczba **całkowita**, **cm**, większa od 0 (brak górnej granicy) |
-| Kolor | tekst, niepusty (nie same spacje), **do 50 znaków** (liczone jako znaki, nie bajty) |
-| Materiał | tekst, niepusty, **do 50 znaków** |
+| Kolor | tekst, niepusty (nie same spacje), **do 50 znaków** (liczone jako znaki, nie bajty). Może zawierać **kilka kolorów po przecinku** („red, gold”); przecinki w nawiasach, np. `rgb(1, 2, 3)`, nie dzielą wartości |
+| Materiał | tekst, niepusty, **do 50 znaków**. Może zawierać kilka materiałów po przecinku |
+| Rodzaj | opcjonalny, **zero, jeden lub kilka** z: `hanging` (wisząca), `standing` (stojąca), `magnet`. Nieznana wartość = odmowa. Zapisywany bez powtórzeń, w stałej kolejności |
 | Zdjęcia | **1–12** na figurkę; typy **PNG, JPEG, GIF, WebP, SVG**; **do 5 MB** na plik; plik niepusty |
-- Nie ma pola nazwy ani opisu figurki, ani opisów zdjęć.
+- Nie ma pola nazwy ani opisu figurki, ani opisów zdjęć. Istniejące figurki (sprzed dodania rodzaju) mają pusty rodzaj.
 - Zdjęcia figurki mają stabilną kolejność. Usunięcie zdjęcia nie zmienia kolejności pozostałych.
 
 ## 6. Wymagania bezpieczeństwa (jako zachowania)
@@ -157,7 +160,7 @@ Rysunki w stylu wektorowym (proste ilustracje: biała postać ze skrzydłami, au
 Obrazy zrób jako własne proste ilustracje SVG (lub, jeśli właściciel dostarczy, użyj jego plików).
 
 ## 11. Teksty interfejsu (angielskie, do użycia dosłownie lub z drobnymi zmianami)
-Tytuł „Angel Gallery”; „Add an angel”, „Photos”, „Height (cm)”, „Color”, „Material”, „Add”; „Find angels”, „Clear”, „Showing X of Y”, „No angel matches these filters.”, „Clear filters”; „Edit properties”, „Save”, „Cancel”, „Edit”, „Delete”; „Log in”, „Log out”, „Signed in as …”, „Username”, „Password”; „Unsupported image type. Use PNG, JPEG, GIF, WebP or SVG.”, „An angel can have at most 12 photos.”, „An angel keeps at least one photo.”, „Wrong username or password.”, „Too many attempts. Try again in a few minutes.”, „Your session has ended. Please log in again.”, „Something went wrong (HTTP NNN). Check the values and try again.”
+Tytuł „Angel Gallery”; „Add an angel”, „Photos”, „Height (cm)”, „Color”, „Material”, „Add”, „Kind”, „Hanging”, „Standing”, „Magnet”, „Several? Separate them with commas.”, „Tick colors, or type your own and press Enter.”, „Type to filter or add”, „Any”, „None”; „Find angels”, „Clear”, „Showing X of Y”, „No angel matches these filters.”, „Clear filters”; „Edit properties”, „Save”, „Cancel”, „Edit”, „Delete”; „Log in”, „Log out”, „Signed in as …”, „Username”, „Password”; „Unsupported image type. Use PNG, JPEG, GIF, WebP or SVG.”, „An angel can have at most 12 photos.”, „An angel keeps at least one photo.”, „Wrong username or password.”, „Too many attempts. Try again in a few minutes.”, „Your session has ended. Please log in again.”, „Something went wrong (HTTP NNN). Check the values and try again.”
 
 ## 12. Poza zakresem (backlog)
 Rejestracja i zarządzanie użytkownikami z poziomu strony; role i uprawnienia per figurka; opisy zdjęć; **zmiana kolejności zdjęć** i podmiana zdjęcia (obecnie: usuń i dodaj ponownie, trafi na koniec); wyszukiwanie po stronie serwera dla dużych zbiorów; paginacja; odzyskiwanie hasła; wiele instancji i bazy rozproszone.
@@ -183,6 +186,8 @@ Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem dan
 16. Ustawienie „reduce motion”: brak animacji i tła na żywo, wszystkie funkcje działają.
 17. **Zasoby:** zmierz pamięć (RSS) po starcie, po załadowaniu strony i po wgraniu 3 zdjęć po 5 MB, najlepiej w środowisku z limitem 512 MB; zmierz czas startu. Podaj wyniki vs cele z sekcji 3.
 18. Powtórne ładowanie strony: zdjęcia pochodzą z cache przeglądarki (sprawdź nagłówki lub brak ponownych pobrań).
+19. Kilka kolorów i rodzaje: dodaj figurkę z kolorem „red, rgb(10, 20, 30)”, materiałem „wood, glass” i rodzajami Hanging + Magnet. Karta i podgląd pokazują dwie próbki i „Hanging, Magnet”, podpowiedzi oferują „red” i „rgb(10, 20, 30)” osobno, wyszukiwanie po „rgb”, po dwóch kolorach naraz („rgb(10, 20, 30), red” → 1, „red, gold” → 0) i po rodzaju z listy rozwijanej (Standing → 0, Standing lub Magnet → 1) działa, edycja zmienia rodzaje, „Clear” odznacza pola.
+20. Lista kolorów: otwórz ją w formularzu dodawania (widać kolory z galerii z próbkami, posortowane), zaznacz dwa (pole zapisuje je po przecinku w kolejności zaznaczania), wpisz „gre” (zostaje tylko „green”), wpisz nową nazwę i naciśnij Enter (dodaje się zaznaczona, bez wysłania formularza), wpisz tę samą nazwę wielkimi literami (bez duplikatu), Esc i kliknięcie poza listą zamykają ją (w oknie edycji Esc zamyka tylko listę). Pusty kolor jest odrzucany i otwiera listę. W wyszukiwarce zaznaczenie koloru od razu filtruje, „Clear” czyści wybór („Any”).
 
 ## 14. Dla wykonawcy: wybór technologii i sposób pracy
 
@@ -233,7 +238,7 @@ gdzie kolejność w `images` to kolejność obrotu. Starszy format używał zami
 ### 16.1 Co jest zrobione
 Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymagania bezpieczeństwa (sekcja 6), wygląd i animacje (sekcja 7), układ (sekcja 8) i konfiguracja (sekcja 9) są zaimplementowane. Opis uruchomienia, konfiguracji kont, kopii zapasowej i wdrożenia za proxy z HTTPS jest w `README.md`.
 
-**Scenariusz akceptacyjny (sekcja 13):** punkty 1–16 i 18 wykonane automatycznie w prawdziwym Chrome (`npm run e2e`, 126 z 126 sprawdzeń). Punkt 17 (zasoby) zmierzony częściowo, patrz 16.4.
+**Scenariusz akceptacyjny (sekcja 13):** punkty 1–16 oraz 18–20 wykonane automatycznie w prawdziwym Chrome (`npm run e2e`, 181 z 181 sprawdzeń, razem z punktami 19 i 20). Punkt 17 (zasoby) zmierzony częściowo, patrz 16.4.
 
 ### 16.2 Wybrany stack i konfiguracja
 - Node.js ≥ 22.13, SQLite przez wbudowane `node:sqlite`, bez zależności npm. Frontend: moduły ES, bez kroku budowania.
@@ -251,6 +256,10 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 8. **Brak importu danych z sekcji 15** (`angels.json`).
 9. **Brak `Dockerfile`.** Uruchomienie jedną komendą: `npm start`.
 10. **Karta w galerii nie obraca zdjęć** (decyzja właściciela, 2026-12-23). Karta pokazuje okładkę, odznaka to liczba zdjęć („⟲ 4”), a obracanie jest tylko w podglądzie, który zawsze startuje od okładki. Zmienia to FR-4 (obracanie na karcie, ciągłość karta–podgląd) i punkty 6–8 oraz 15 scenariusza.
+11. **Kilka kolorów i materiałów** (decyzja właściciela, 2026-12-24): to nadal jeden tekst do 50 znaków, w którym wartości oddziela się przecinkami. Frontend dzieli go (z pominięciem przecinków w nawiasach) i pokazuje próbkę przy każdym kolorze. Serwer i baza się nie zmieniły. Wyszukiwanie po fragmencie znajduje każdą z wartości.
+12. **Pole „rodzaj”** (decyzja właściciela, 2026-12-24): wisząca, stojąca, magnes. Opcjonalne, wielokrotny wybór, **lista rozwijana z polami wyboru** (własna, na elemencie `<details>`, bo natywny `<select>` nie ma wielokrotnego wyboru w formie listy rozwijanej) w formularzu dodawania, edycji i wyszukiwarce; Esc zamyka samą listę, a nie okno edycji. W filtrze kilka zaznaczonych rodzajów oznacza „dowolny z nich” (PRD tego nie rozstrzyga). Istniejące figurki, w tym 6 startowych, mają pusty rodzaj. Stara baza jest uzupełniana o kolumnę automatycznie przy starcie (testowane).
+13. **Wyszukiwanie po kilku kolorach lub materiałach** (decyzja właściciela, 2026-12-24): wartości po przecinku w polu wyszukiwania łączą się spójnikiem „i” (figurka musi mieć wszystkie), zgodnie z zasadą z FR-2. To mój wybór między „i” a „lub”, bo prośba mówiła tylko „po dwóch kolorach”.
+14. **Kolor wybierany z listy z polami wyboru i własnymi nazwami** (decyzja właściciela, 2026-12-24): własny komponent na elemencie `<details>`, w dodawaniu, edycji i wyszukiwarce. Dotyczy tylko koloru. Materiał zostaje zwykłym polem tekstowym z podpowiedziami (do przełączenia na ten sam komponent, jeśli właściciel zechce). Wartość nadal jest jednym tekstem po przecinku, więc serwer i baza się nie zmieniły. Wpisywanie ręcznego fragmentu („gol”) w wyszukiwarce dodaje się jak własną nazwę i szuka po fragmencie.
 
 ### 16.4 Pomiary (sekcja 3, punkt 17 scenariusza)
 Środowisko: Node 25.4, macOS arm64, host bez limitu pamięci (`npm run measure`).
@@ -277,3 +286,4 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 - Czy wprowadzić konkretniejsze komunikaty walidacji (poza sekcją 11)?
 - Czy zrobić commit i w jakim podziale?
 - Czy zaimportować dane z poprzedniej aplikacji (sekcja 15)?
+- Czy rodzaj ma być wymagany (dziś opcjonalny) i czy filtr „dowolny z zaznaczonych rodzajów” jest właściwy (alternatywa: „wszystkie zaznaczone”)?

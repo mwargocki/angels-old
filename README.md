@@ -10,6 +10,8 @@ Strona „Galeria aniołów”: kolekcja figurek z właściwościami (wysokość
 npm start                       # http://127.0.0.1:3000
 ```
 
+Każda figurka ma wysokość, kolor, materiał (każde z nich może zawierać kilka wartości po przecinku, np. `red, gold`) i opcjonalny rodzaj (wisząca, stojąca, magnes). Bazy sprzed dodania rodzaju są uzupełniane automatycznie przy starcie. Kolor wybiera się z listy z polami wyboru (można też wpisać własną nazwę, a wpisywanie zawęża listę). W wyszukiwarce kilka kolorów lub materiałów po przecinku oznacza, że figurka musi mieć wszystkie.
+
 Bez skonfigurowanych kont galeria jest tylko do odczytu (serwer pisze o tym przy starcie). Pierwsze uruchomienie tworzy 6 figurek startowych (po 3 zdjęcia). Nie wracają po skasowaniu.
 
 ## Konfiguracja

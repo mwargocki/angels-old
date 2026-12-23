@@ -1,5 +1,7 @@
 // Small DOM helpers. All user-provided text goes in as text nodes, never as HTML.
 
+import { kindLabels, splitList } from './filter.js';
+
 const ATTRIBUTE_KEYS = new Set(['role', 'list', 'for']);
 
 export function h(tag, props = {}, ...children) {
@@ -46,6 +48,48 @@ export function swatch(color) {
   const el = h('span', { class: 'swatch', 'aria-hidden': 'true' });
   el.style.background = color.trim();
   return el;
+}
+
+// One swatch plus name per color of "red, gold". Plain text if nothing can be split off.
+export function colorList(color) {
+  const items = splitList(color);
+  if (!items.length) return document.createTextNode(String(color ?? ''));
+  return h('span', { class: 'colors' }, items.map((item) => h('span', { class: 'color-item' }, swatch(item), item)));
+}
+
+export const readKinds = (container) => [...container.querySelectorAll('input[type="checkbox"]:checked')].map((box) => box.value);
+
+// The closed dropdown shows what is ticked.
+export function syncKinds(container) {
+  const labels = kindLabels(readKinds(container));
+  container.querySelector('.dd-value').textContent = labels.length ? labels.join(', ') : container.dataset.empty;
+}
+
+export function setKinds(container, kinds) {
+  for (const box of container.querySelectorAll('input[type="checkbox"]')) box.checked = !!kinds?.includes(box.value);
+  syncKinds(container);
+}
+
+export function initDropdowns() {
+  const all = [...document.querySelectorAll('.dropdown')];
+  for (const dropdown of all) {
+    // Pickers (colors) manage their own text; the kind dropdowns show what is ticked.
+    if (!dropdown.classList.contains('picker')) {
+      syncKinds(dropdown);
+      dropdown.addEventListener('change', () => syncKinds(dropdown));
+    }
+    dropdown.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !dropdown.open) return;
+      // closes the list only, not the window around it
+      event.preventDefault();
+      event.stopPropagation();
+      dropdown.open = false;
+      dropdown.querySelector('summary').focus();
+    });
+  }
+  document.addEventListener('click', (event) => {
+    for (const dropdown of all) if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
+  });
 }
 
 export function nextFrame() {

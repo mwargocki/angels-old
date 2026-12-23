@@ -1,7 +1,7 @@
 import { ApiError, api, messageFor } from './api.js';
 import { parseBound } from './filter.js';
 import { mergeAngel, state } from './state.js';
-import { $ } from './util.js';
+import { $, readKinds, syncKinds } from './util.js';
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
 
@@ -38,7 +38,7 @@ export function createAddForm({ onCreated }) {
         if (!IMAGE_TYPES.includes(file.type)) throw new ApiError(415, 'unsupported_type');
         if (file.size === 0 || file.size > state.limits.maxPhotoBytes) throw new ApiError(file.size ? 413 : 400, null);
       }
-      const fields = { height: Number(height.value), color: color.value, material: material.value };
+      const fields = { height: Number(height.value), color: color.value, material: material.value, kinds: readKinds($('#add-kinds')) };
       if (chosen.length > 1) message.textContent = `Uploading 1 / ${chosen.length}…`;
       let latest = await api.create(fields, chosen[0]);
       let failure = null;
@@ -53,6 +53,7 @@ export function createAddForm({ onCreated }) {
       }
       const angel = mergeAngel(latest);
       form.reset();
+      syncKinds($('#add-kinds'));
       message.textContent = failure ? `The angel was added, but photo ${failure.number} failed: ${messageFor(failure.err)}` : '';
       onCreated(angel);
     } catch (err) {
@@ -71,14 +72,24 @@ export function createFindPanel({ onChange }) {
   const max = $('#find-max');
 
   const read = () => {
-    state.filter = { material: material.value, color: color.value, min: parseBound(min.value), max: parseBound(max.value) };
+    state.filter = {
+      material: material.value,
+      color: color.value,
+      min: parseBound(min.value),
+      max: parseBound(max.value),
+      kinds: readKinds($('#find-kinds')),
+    };
     onChange();
   };
   for (const input of [material, color, min, max]) input.addEventListener('input', read);
+  $('#find-kinds').addEventListener('change', read);
   $('#find-form').addEventListener('submit', (event) => event.preventDefault());
 
   const clear = () => {
     for (const input of [material, color, min, max]) input.value = '';
+    color.dispatchEvent(new Event('input'));
+    for (const box of $('#find-kinds').querySelectorAll('input')) box.checked = false;
+    syncKinds($('#find-kinds'));
     read();
   };
   $('#find-clear').addEventListener('click', clear);

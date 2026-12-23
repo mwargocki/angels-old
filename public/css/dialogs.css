@@ -42,11 +42,21 @@ dialog {
   margin-bottom: 8px;
 }
 
+.modal {
+  padding-bottom: 0;
+}
+
+/* Stays at the bottom edge while a tall window scrolls, so Save is always reachable. */
 .modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 8px;
+  padding: 16px 0 22px;
+  background: linear-gradient(to bottom, rgba(24, 16, 58, 0), rgba(24, 16, 58, 0.96) 35%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -347,6 +357,10 @@ dialog {
   overflow-wrap: anywhere;
 }
 
+#v-color .colors {
+  justify-content: flex-start;
+}
+
 #v-height {
   color: var(--gold);
   font-variant-numeric: tabular-nums;
@@ -412,7 +426,8 @@ dialog {
   }
 
   .v-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 8px;
   }
 

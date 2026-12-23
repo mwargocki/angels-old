@@ -124,6 +124,15 @@ main {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
 }
 
+/* A panel with an open dropdown must paint above the panels below it. */
+.panel {
+  position: relative;
+}
+
+.panel:has(.dropdown[open]) {
+  z-index: 10;
+}
+
 .panel h2 {
   margin-bottom: 14px;
   color: var(--gold);
@@ -135,7 +144,7 @@ main {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 14px 16px;
-  align-items: end;
+  align-items: start;
 }
 
 .field {
@@ -184,6 +193,152 @@ input::file-selector-button {
   color: var(--gold);
   font: inherit;
   cursor: pointer;
+}
+
+/* A dropdown with ticks: a <details> that looks like a select. */
+.field {
+  position: relative;
+}
+
+/* The real field behind a picker: invisible, but still validated and read by the form. */
+.picker-value {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.picker .menu {
+  min-width: 220px;
+}
+
+.picker-filter {
+  margin: 6px 0 4px;
+}
+
+.picker-options {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+
+.picker-options .check .swatch {
+  margin-right: 0;
+}
+
+.picker-add {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px dashed var(--gold-deep);
+  border-radius: 10px;
+  background: rgba(243, 201, 105, 0.08);
+  color: var(--gold);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-add:hover {
+  background: rgba(243, 201, 105, 0.18);
+}
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 6, 30, 0.55);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dropdown > summary::after {
+  content: "▾";
+  color: var(--gold);
+  transition: transform 0.2s;
+}
+
+.dropdown[open] > summary {
+  border-color: var(--gold);
+}
+
+.dropdown[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.dd-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown .menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(24, 16, 58, 0.97);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown .check {
+  display: flex;
+  margin-right: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tip {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-right: 22px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
 }
 
 input:focus {

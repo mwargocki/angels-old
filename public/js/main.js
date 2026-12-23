@@ -5,8 +5,9 @@ import { countText, uniqueValues } from './filter.js';
 import { createAddForm, createFindPanel } from './forms.js';
 import { createGallery } from './gallery.js';
 import { removeAngel, state } from './state.js';
+import { createPicker } from './picker.js';
 import { createViewer } from './viewer.js';
-import { $, h, replaceChildren } from './util.js';
+import { $, h, initDropdowns, replaceChildren } from './util.js';
 
 const DELETE_PROMPT = 'Delete this angel? All of its photos will be removed as well.';
 const SESSION_ENDED = 'Your session has ended. Please log in again.';
@@ -16,11 +17,14 @@ let viewer;
 let loginDialog;
 let editDialog;
 let findPanel;
+const colorPickers = [];
 
 // ---- page state shown next to the grid ----
 
 function updateSuggestions() {
-  for (const [id, key] of [['#color-options', 'color'], ['#material-options', 'material']]) {
+  const colors = uniqueValues(state.angels, 'color');
+  for (const picker of colorPickers) picker.setOptions(colors);
+  for (const [id, key] of [['#material-options', 'material']]) {
     const list = $(id);
     const values = uniqueValues(state.angels, key);
     if (list.children.length === values.length && [...list.children].every((option, i) => option.value === values[i])) continue;
@@ -128,6 +132,12 @@ function buildTitle() {
 
 async function boot() {
   buildTitle();
+  colorPickers.push(
+    createPicker($('#add-color'), { labelId: 'add-color-label', empty: 'None', noun: 'color' }),
+    createPicker($('#find-color'), { labelId: 'find-color-label', empty: 'Any', noun: 'color' }),
+    createPicker($('#edit-color'), { labelId: 'edit-color-label', empty: 'None', noun: 'color' }),
+  );
+  initDropdowns();
   startBackground();
 
   gallery = createGallery({

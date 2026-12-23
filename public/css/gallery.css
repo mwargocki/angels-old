@@ -181,6 +181,17 @@
   text-align: right;
 }
 
+.colors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 12px;
+}
+
+.color-item {
+  white-space: nowrap;
+}
+
 .fact-height {
   color: var(--gold);
   font-size: 1.15rem;
