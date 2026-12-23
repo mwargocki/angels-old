@@ -58,7 +58,7 @@
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(243, 201, 105, 0.12);
 }
 
-/* A golden border that circles the card on hover or focus. */
+/* A golden border that circles the card on hover. Keyboard focus has its own outline (:focus-visible). */
 .card-inner::before {
   content: "";
   position: absolute;
@@ -75,8 +75,7 @@
   pointer-events: none;
 }
 
-.card-inner:hover::before,
-.card-inner:focus-within::before {
+.card-inner:hover::before {
   opacity: 1;
   animation: orbit 3.2s linear infinite;
 }
