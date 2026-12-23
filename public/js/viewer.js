@@ -1,7 +1,6 @@
 import { imageUrl } from './api.js';
 import { preload } from './gallery.js';
 import { countUp, fly, playClass, reducedMotion } from './fx.js';
-import { kindLabels } from './filter.js';
 import { attachTurntable } from './turntable.js';
 import { $, colorList, h, replaceChildren, sleep, wrap } from './util.js';
 
@@ -60,9 +59,8 @@ export function createViewer(gallery) {
     countUp($('#v-height'), angel.height, { suffix: ' cm' });
     replaceChildren($('#v-color'), colorList(angel.color));
     $('#v-material').textContent = angel.material;
-    const kinds = kindLabels(angel.kinds);
-    $('#v-kind').textContent = kinds.join(', ');
-    $('#v-kind-row').hidden = kinds.length === 0;
+    $('#v-kind').textContent = angel.kind;
+    $('#v-kind-row').hidden = !angel.kind;
 
     const list = gallery.visibleAngels();
     const position = Math.max(0, list.findIndex((candidate) => candidate.id === angel.id));

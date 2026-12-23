@@ -1,5 +1,5 @@
 import { imageUrl } from './api.js';
-import { kindLabels, matches } from './filter.js';
+import { matches } from './filter.js';
 import { countUp, playClass, reducedMotion, sparkleAround } from './fx.js';
 import { state } from './state.js';
 import { colorList, h, replaceChildren } from './util.js';
@@ -124,9 +124,8 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
     entry.heightEl.textContent = `${angel.height} cm`;
     replaceChildren(entry.colorEl, colorList(angel.color));
     entry.materialEl.textContent = angel.material;
-    const kinds = kindLabels(angel.kinds);
-    entry.kindEl.textContent = kinds.join(', ');
-    entry.kindRow.hidden = kinds.length === 0;
+    entry.kindEl.textContent = angel.kind;
+    entry.kindRow.hidden = !angel.kind;
     entry.photo.setAttribute('aria-label', `Open angel photo: ${angel.height} cm, ${angel.color}, ${angel.material}`);
   }
 

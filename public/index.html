@@ -47,21 +47,15 @@
           <input type="text" id="add-color" autocomplete="off" required>
           <small>Tick colors, or type your own and press Enter.</small>
         </div>
-        <label class="field">
-          <span>Material</span>
-          <input type="text" id="add-material" list="material-options" autocomplete="off" required>
-          <small>Several? Separate them with commas.</small>
-        </label>
-        <div class="field kinds">
-          <span>Kind</span>
-          <details class="dropdown" id="add-kinds" data-empty="None">
-            <summary><span class="sr-only">Kind: </span><span class="dd-value">None</span></summary>
-            <div class="menu">
-              <label class="check"><input type="checkbox" value="hanging"> Hanging</label>
-              <label class="check"><input type="checkbox" value="standing"> Standing</label>
-              <label class="check"><input type="checkbox" value="magnet"> Magnet</label>
-            </div>
-          </details>
+        <div class="field">
+          <span id="add-material-label">Material</span>
+          <input type="text" id="add-material" autocomplete="off" required>
+          <small>Tick materials, or type your own and press Enter.</small>
+        </div>
+        <div class="field">
+          <span id="add-kind-label">Kind</span>
+          <input type="text" id="add-kind" autocomplete="off">
+          <small>Optional. Tick kinds, or type your own and press Enter.</small>
         </div>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" id="add-submit">Add</button>
@@ -73,10 +67,10 @@
     <section class="panel" id="find-panel" aria-labelledby="find-title">
       <h2 id="find-title">Find angels</h2>
       <form id="find-form" class="form-grid find-grid" novalidate>
-        <label class="field">
-          <span>Material</span>
-          <input type="search" id="find-material" list="material-options" autocomplete="off">
-        </label>
+        <div class="field">
+          <span id="find-material-label">Material</span>
+          <input type="text" id="find-material" autocomplete="off">
+        </div>
         <div class="field">
           <span id="find-color-label">Color</span>
           <input type="text" id="find-color" autocomplete="off">
@@ -89,22 +83,15 @@
           <span>Height to (cm)</span>
           <input type="number" id="find-max" inputmode="numeric" step="any">
         </label>
-        <div class="field kinds">
-          <span>Kind</span>
-          <details class="dropdown" id="find-kinds" data-empty="Any">
-            <summary><span class="sr-only">Kind: </span><span class="dd-value">Any</span></summary>
-            <div class="menu">
-              <label class="check"><input type="checkbox" value="hanging"> Hanging</label>
-              <label class="check"><input type="checkbox" value="standing"> Standing</label>
-              <label class="check"><input type="checkbox" value="magnet"> Magnet</label>
-            </div>
-          </details>
+        <div class="field">
+          <span id="find-kind-label">Kind</span>
+          <input type="text" id="find-kind" autocomplete="off">
         </div>
         <div class="form-actions">
           <button type="button" class="btn" id="find-clear">Clear</button>
         </div>
       </form>
-      <p class="tip">Several colors or materials? All of them have to match. For materials, separate them with commas.</p>
+      <p class="tip">Ticking several values in a list? All of them have to match.</p>
       <p class="count" id="find-count" aria-live="polite"></p>
     </section>
 
@@ -119,8 +106,6 @@
   <footer class="site-footer">Mock gallery · ai-sandbox</footer>
 
   <div class="toast" id="toast" role="alert" hidden></div>
-
-  <datalist id="material-options"></datalist>
 
   <dialog id="login-dialog" class="modal" aria-labelledby="login-title">
     <form id="login-form" novalidate>
@@ -153,20 +138,13 @@
           <span id="edit-color-label">Color</span>
           <input type="text" id="edit-color" autocomplete="off" required>
         </div>
-        <label class="field">
-          <span>Material</span>
-          <input type="text" id="edit-material" list="material-options" autocomplete="off" required>
-        </label>
-        <div class="field kinds">
-          <span>Kind</span>
-          <details class="dropdown" id="edit-kinds" data-empty="None">
-            <summary><span class="sr-only">Kind: </span><span class="dd-value">None</span></summary>
-            <div class="menu">
-              <label class="check"><input type="checkbox" value="hanging"> Hanging</label>
-              <label class="check"><input type="checkbox" value="standing"> Standing</label>
-              <label class="check"><input type="checkbox" value="magnet"> Magnet</label>
-            </div>
-          </details>
+        <div class="field">
+          <span id="edit-material-label">Material</span>
+          <input type="text" id="edit-material" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <span id="edit-kind-label">Kind</span>
+          <input type="text" id="edit-kind" autocomplete="off">
         </div>
       </div>
       <p class="form-message" id="edit-message" role="alert"></p>

@@ -1,13 +1,5 @@
 // Search rules (FR-2). Pure functions, no DOM.
 
-export const KINDS = [
-  { id: 'hanging', label: 'Hanging' },
-  { id: 'standing', label: 'Standing' },
-  { id: 'magnet', label: 'Magnet' },
-];
-
-export const kindLabels = (ids) => KINDS.filter((kind) => ids?.includes(kind.id)).map((kind) => kind.label);
-
 // "red, gold" -> ["red", "gold"]. Commas inside brackets belong to one value: "rgb(1, 2, 3), blue".
 export function splitList(text) {
   const items = [];
@@ -37,9 +29,9 @@ export function parseBound(text) {
   return Number.isFinite(value) ? value : null;
 }
 
-export const emptyFilter = () => ({ material: '', color: '', min: null, max: null, kinds: [] });
+export const emptyFilter = () => ({ material: '', color: '', kind: '', min: null, max: null });
 
-export const isEmpty = (f) => !normalize(f.material) && !normalize(f.color) && f.min === null && f.max === null && !f.kinds?.length;
+export const isEmpty = (f) => !splitList(f.material).length && !splitList(f.color).length && !splitList(f.kind).length && f.min === null && f.max === null;
 
 // "from" above "to" can never match anything.
 export const isInverted = (f) => f.min !== null && f.max !== null && f.min > f.max;
@@ -52,9 +44,8 @@ function hasAllTerms(value, search) {
 export function matches(angel, f) {
   if (isInverted(f)) return false;
   // "red, gold" in a search box means both: every listed term has to be found, in any order.
-  if (!hasAllTerms(angel.material, f.material) || !hasAllTerms(angel.color, f.color)) return false;
-  // Several chosen kinds mean "any of them"; the other criteria still all have to hold.
-  if (f.kinds?.length && !f.kinds.some((kind) => angel.kinds?.includes(kind))) return false;
+  // The same for materials and kinds.
+  if (!hasAllTerms(angel.material, f.material) || !hasAllTerms(angel.color, f.color) || !hasAllTerms(angel.kind, f.kind)) return false;
   if (f.min !== null && angel.height < f.min) return false;
   if (f.max !== null && angel.height > f.max) return false;
   return true;

@@ -3,7 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DUMMY_HASH, LoginLimiter, SessionStore, loadUsers, safeEqual, verifyPassword } from './auth.js';
-import { KINDS, MAX_PHOTOS } from './config.js';
+import { MAX_PHOTOS } from './config.js';
 import { HttpError, clientIp, discardBody, parseCookies, readJson, sendJson } from './http.js';
 import { receiveUpload, sendImage } from './images.js';
 import { seedIfFirstRun } from './seed.js';
@@ -51,13 +51,13 @@ function parseText(value, code) {
   return text;
 }
 
-// Optional: none, one or several of the allowed kinds. Accepts an array (JSON) or
-// a comma separated string (query). The result is deduplicated and in canonical order.
-function parseKinds(value) {
-  if (value === undefined || value === null || value === '') return [];
-  const list = typeof value === 'string' ? value.split(',') : value;
-  if (!Array.isArray(list) || !list.every((kind) => KINDS.includes(kind))) throw new HttpError(400, 'invalid_kinds');
-  return KINDS.filter((kind) => list.includes(kind));
+// Optional text: empty, or one or several kinds separated by commas ("Hanging, Magnet").
+function parseKind(value) {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string') throw new HttpError(400, 'invalid_kind');
+  const text = value.trim();
+  if ([...text].length > 50) throw new HttpError(400, 'invalid_kind');
+  return text;
 }
 
 function parseFields(source) {
@@ -65,7 +65,7 @@ function parseFields(source) {
     height: parseHeight(source?.height),
     color: parseText(source?.color, 'invalid_color'),
     material: parseText(source?.material, 'invalid_material'),
-    kinds: parseKinds(source?.kinds),
+    kind: parseKind(source?.kind),
   };
 }
 

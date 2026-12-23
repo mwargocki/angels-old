@@ -26,7 +26,7 @@ export class Store {
         height INTEGER NOT NULL,
         color TEXT NOT NULL,
         material TEXT NOT NULL,
-        kinds TEXT NOT NULL DEFAULT ''
+        kind TEXT NOT NULL DEFAULT ''
       );
       CREATE TABLE IF NOT EXISTS images (
         id TEXT PRIMARY KEY,
@@ -38,9 +38,32 @@ export class Store {
       );
       CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     `);
-    // Databases made before the "kinds" field existed get the column, empty for every angel.
+    this.#upgrade();
+  }
+
+  // Older databases: no kind column at all, or the earlier "kinds" column that held
+  // codes like "hanging,magnet". Both end up with a text column "kind" ("Hanging, Magnet").
+  #upgrade() {
     const columns = this.db.prepare('PRAGMA table_info(angels)').all().map((column) => column.name);
-    if (!columns.includes('kinds')) this.db.exec("ALTER TABLE angels ADD COLUMN kinds TEXT NOT NULL DEFAULT ''");
+    if (columns.includes('kind')) return;
+    if (!columns.includes('kinds')) {
+      this.db.exec("ALTER TABLE angels ADD COLUMN kind TEXT NOT NULL DEFAULT ''");
+      return;
+    }
+    const labels = { hanging: 'Hanging', standing: 'Standing', magnet: 'Magnet' };
+    this.#tx(() => {
+      this.db.exec('ALTER TABLE angels RENAME COLUMN kinds TO kind');
+      const rows = this.db.prepare('SELECT id, kind FROM angels').all();
+      const update = this.db.prepare('UPDATE angels SET kind = ? WHERE id = ?');
+      for (const row of rows) {
+        const converted = row.kind
+          .split(',')
+          .filter(Boolean)
+          .map((code) => labels[code] ?? code)
+          .join(', ');
+        update.run(converted, row.id);
+      }
+    });
   }
 
   close() {
@@ -82,7 +105,7 @@ export class Store {
   }
 
   list() {
-    const angels = this.db.prepare('SELECT id, height, color, material, kinds FROM angels ORDER BY rowid').all();
+    const angels = this.db.prepare('SELECT id, height, color, material, kind FROM angels ORDER BY rowid').all();
     const images = this.db.prepare('SELECT angel_id, id FROM images ORDER BY angel_id, seq').all();
     const byAngel = new Map();
     for (const image of images) {
@@ -93,7 +116,7 @@ export class Store {
   }
 
   get(id) {
-    const a = this.db.prepare('SELECT id, height, color, material, kinds FROM angels WHERE id = ?').get(id);
+    const a = this.db.prepare('SELECT id, height, color, material, kind FROM angels WHERE id = ?').get(id);
     if (!a) return null;
     const images = this.db.prepare('SELECT id FROM images WHERE angel_id = ? ORDER BY seq').all(id);
     return this.#shape(a, images.map((i) => ({ id: i.id })));
@@ -105,7 +128,7 @@ export class Store {
       height: row.height,
       color: row.color,
       material: row.material,
-      kinds: row.kinds ? row.kinds.split(',') : [],
+      kind: row.kind,
       images,
     };
   }
@@ -114,12 +137,12 @@ export class Store {
     return this.db.prepare('SELECT COUNT(*) AS n FROM angels').get().n;
   }
 
-  create({ height, color, material, kinds = [] }, upload) {
+  create({ height, color, material, kind = '' }, upload) {
     const id = randomUUID();
     const stored = { ...this.#moveIntoPlace(upload), type: upload.type };
     try {
       this.#tx(() => {
-        this.db.prepare('INSERT INTO angels (id, height, color, material, kinds) VALUES (?, ?, ?, ?, ?)').run(id, height, color, material, kinds.join(','));
+        this.db.prepare('INSERT INTO angels (id, height, color, material, kind) VALUES (?, ?, ?, ?, ?)').run(id, height, color, material, kind);
         this.#insertImage(id, stored, upload.type);
       });
     } catch (err) {
@@ -129,10 +152,10 @@ export class Store {
     return this.get(id);
   }
 
-  update(id, { height, color, material, kinds = [] }) {
+  update(id, { height, color, material, kind = '' }) {
     const result = this.db
-      .prepare('UPDATE angels SET height = ?, color = ?, material = ?, kinds = ? WHERE id = ?')
-      .run(height, color, material, kinds.join(','), id);
+      .prepare('UPDATE angels SET height = ?, color = ?, material = ?, kind = ? WHERE id = ?')
+      .run(height, color, material, kind, id);
     if (!result.changes) throw new HttpError(404, 'not_found');
     return this.get(id);
   }

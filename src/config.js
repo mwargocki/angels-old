@@ -1,8 +1,6 @@
 import path from 'node:path';
 
 export const MAX_PHOTOS = 12;
-// The kinds of figure, in the order they are stored and shown.
-export const KINDS = ['hanging', 'standing', 'magnet'];
 
 const positive = (value, fallback) => {
   const n = Number.parseFloat(value);

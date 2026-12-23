@@ -1,6 +1,6 @@
 // Small DOM helpers. All user-provided text goes in as text nodes, never as HTML.
 
-import { kindLabels, splitList } from './filter.js';
+import { splitList } from './filter.js';
 
 const ATTRIBUTE_KEYS = new Set(['role', 'list', 'for']);
 
@@ -57,27 +57,9 @@ export function colorList(color) {
   return h('span', { class: 'colors' }, items.map((item) => h('span', { class: 'color-item' }, swatch(item), item)));
 }
 
-export const readKinds = (container) => [...container.querySelectorAll('input[type="checkbox"]:checked')].map((box) => box.value);
-
-// The closed dropdown shows what is ticked.
-export function syncKinds(container) {
-  const labels = kindLabels(readKinds(container));
-  container.querySelector('.dd-value').textContent = labels.length ? labels.join(', ') : container.dataset.empty;
-}
-
-export function setKinds(container, kinds) {
-  for (const box of container.querySelectorAll('input[type="checkbox"]')) box.checked = !!kinds?.includes(box.value);
-  syncKinds(container);
-}
-
 export function initDropdowns() {
   const all = [...document.querySelectorAll('.dropdown')];
   for (const dropdown of all) {
-    // Pickers (colors) manage their own text; the kind dropdowns show what is ticked.
-    if (!dropdown.classList.contains('picker')) {
-      syncKinds(dropdown);
-      dropdown.addEventListener('change', () => syncKinds(dropdown));
-    }
     dropdown.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !dropdown.open) return;
       // closes the list only, not the window around it

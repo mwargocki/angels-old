@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { countText, emptyFilter, isInverted, kindLabels, matches, parseBound, splitList, uniqueValues } from '../public/js/filter.js';
+import { countText, emptyFilter, isEmpty, isInverted, matches, parseBound, splitList, uniqueValues } from '../public/js/filter.js';
 import { DRAG_THRESHOLD, indexFromDrag, wrap } from '../public/js/rotation.js';
 
 const sample = [
@@ -106,21 +106,33 @@ describe('lists of colors and materials', () => {
   });
 });
 
-describe('kind filter', () => {
+describe('kind filter (a text like color and material)', () => {
   const angels = [
-    { height: 1, color: 'a', material: 'b', kinds: ['hanging'] },
-    { height: 2, color: 'a', material: 'b', kinds: ['hanging', 'magnet'] },
-    { height: 3, color: 'a', material: 'b', kinds: ['standing'] },
-    { height: 4, color: 'a', material: 'b', kinds: [] },
+    { height: 1, color: 'a', material: 'b', kind: 'Hanging' },
+    { height: 2, color: 'a', material: 'b', kind: 'Hanging, Magnet' },
+    { height: 3, color: 'a', material: 'b', kind: 'Standing' },
+    { height: 4, color: 'a', material: 'b', kind: '' },
+    { height: 5, color: 'a', material: 'b', kind: 'Wall plaque, Magnet' },
   ];
-  const run = (kinds, extra = {}) => angels.filter((a) => matches(a, { ...emptyFilter(), kinds, ...extra })).map((a) => a.height);
+  const run = (kind, extra = {}) => angels.filter((a) => matches(a, { ...emptyFilter(), kind, ...extra })).map((a) => a.height);
 
-  it('shows everything when no kind is chosen', () => assert.deepEqual(run([]), [1, 2, 3, 4]));
-  it('one kind matches angels that have it, among others too', () => assert.deepEqual(run(['hanging']), [1, 2]));
-  it('several kinds mean "any of them"', () => assert.deepEqual(run(['magnet', 'standing']), [2, 3]));
-  it('combines with the other criteria using "and"', () => assert.deepEqual(run(['hanging'], { min: 2 }), [2]));
-  it('angels without kinds never match a chosen kind', () => assert.deepEqual(run(['standing', 'hanging', 'magnet']), [1, 2, 3]));
-  it('has display labels in a fixed order', () => assert.deepEqual(kindLabels(['magnet', 'hanging']), ['Hanging', 'Magnet']));
+  it('shows everything when no kind is chosen', () => assert.deepEqual(run(''), [1, 2, 3, 4, 5]));
+  it('one kind matches angels that have it, among others too', () => assert.deepEqual(run('Magnet'), [2, 5]));
+  it('several kinds need all of them, in any order', () => {
+    assert.deepEqual(run('Hanging, Magnet'), [2]);
+    assert.deepEqual(run('magnet,hanging'), [2]);
+    assert.deepEqual(run('Standing, Magnet'), []);
+  });
+  it('own names work like the built-in ones', () => assert.deepEqual(run('plaque'), [5]));
+  it('combines with the other criteria using "and"', () => assert.deepEqual(run('Magnet', { min: 3 }), [5]));
+  it('angels without a kind never match a chosen kind', () => assert.deepEqual(run('Hanging, Standing, Magnet'), []));
+  it('offers only the kinds that figures have, and counts a filter as empty only when nothing is set', () => {
+    assert.deepEqual(uniqueValues(angels, 'kind'), ['Hanging', 'Magnet', 'Standing', 'Wall plaque']);
+    assert.deepEqual(uniqueValues([{ kind: '' }], 'kind'), [], 'no figure has a kind: nothing is offered');
+    assert.equal(isEmpty(emptyFilter()), true);
+    assert.equal(isEmpty({ ...emptyFilter(), kind: 'Magnet' }), false);
+    assert.equal(isEmpty({ ...emptyFilter(), kind: ' , ' }), true);
+  });
 });
 
 describe('turntable', () => {

@@ -38,7 +38,7 @@ export function createPicker(input, { labelId, empty, noun = 'value' }) {
     input.value = selected.join(', ');
     input.dispatchEvent(new Event('input', { bubbles: true }));
     internal = false;
-    render();
+    valueText.textContent = selected.length ? selected.join(', ') : empty;
   }
 
   function toggle(value, on) {
@@ -53,7 +53,7 @@ export function createPicker(input, { labelId, empty, noun = 'value' }) {
     const known = [...options, ...selected].find((item) => normalize(item) === normalize(typed));
     toggle(known ?? typed, true);
     filter.value = '';
-    render();
+    render(); // a new row may have appeared
   }
 
   function render() {
@@ -70,9 +70,11 @@ export function createPicker(input, { labelId, empty, noun = 'value' }) {
       .map((value) => {
         const box = h('input', { type: 'checkbox' });
         box.checked = isSelected(value);
+        // Ticking only updates the value: rebuilding the rows here would drop the keyboard focus.
         box.addEventListener('change', () => toggle(value, box.checked));
         return h('label', { class: 'check' }, box, swatch(value), h('span', {}, value));
       });
+    if (!all.length && !typed) rows.push(h('p', { class: 'picker-empty' }, 'Nothing yet. Type a name and press Enter.'));
     if (typed && !all.some((value) => normalize(value) === query)) {
       rows.push(h('button', { type: 'button', class: 'picker-add', onclick: addTyped }, `Add “${typed}”`));
     }

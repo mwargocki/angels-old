@@ -281,7 +281,7 @@ describe('persistence', () => {
   });
 });
 
-describe('kinds (hanging, standing, magnet)', () => {
+describe('kind (optional text, several values with commas)', () => {
   let server;
   let client;
   before(async () => {
@@ -293,43 +293,44 @@ describe('kinds (hanging, standing, magnet)', () => {
     await server.cleanup();
   });
 
-  it('is optional: figures without it have an empty list', async () => {
+  it('is optional: figures without it have an empty text', async () => {
     const created = await client.createAngel();
     assert.equal(created.status, 201);
-    assert.deepEqual(created.data.kinds, []);
-    const seeded = (await client.get('/api/angels')).data[0];
-    assert.deepEqual(seeded.kinds, []);
+    assert.equal(created.data.kind, '');
+    assert.equal((await client.get('/api/angels')).data[0].kind, '');
   });
 
-  it('accepts one or several kinds, deduplicates and keeps a fixed order', async () => {
-    const res = await client.createAngel({ kinds: 'magnet,hanging,magnet' });
+  it('accepts any text, several values and your own names, and trims it', async () => {
+    const res = await client.createAngel({ kind: '  Hanging, Magnet ' });
     assert.equal(res.status, 201);
-    assert.deepEqual(res.data.kinds, ['hanging', 'magnet']);
-    const all = await client.createAngel({ kinds: 'magnet,standing,hanging' });
-    assert.deepEqual(all.data.kinds, ['hanging', 'standing', 'magnet']);
+    assert.equal(res.data.kind, 'Hanging, Magnet');
+    const own = await client.createAngel({ kind: 'Wall plaque' });
+    assert.equal(own.data.kind, 'Wall plaque');
   });
 
-  it('rejects unknown kinds', async () => {
-    for (const kinds of ['flying', 'hanging,flying', 'HANGING', '<b>x</b>']) {
-      assert.equal((await client.createAngel({ kinds })).status, 400, kinds);
-    }
-    const created = await client.createAngel();
-    for (const kinds of [['flying'], ['hanging', 'x'], 5, { a: 1 }, 'flying']) {
-      const res = await client.request('PUT', `/api/angels/${created.data.id}`, { json: { height: 1, color: 'a', material: 'b', kinds } });
-      assert.equal(res.status, 400, JSON.stringify(kinds));
-    }
+  it('allows up to 50 characters (counted as characters) and rejects more', async () => {
+    assert.equal((await client.createAngel({ kind: 'ż'.repeat(50) })).status, 201);
+    assert.equal((await client.createAngel({ kind: 'k'.repeat(51) })).status, 400);
   });
 
   it('is changed and cleared through the edit request, and persists', async () => {
-    const created = await client.createAngel({ kinds: 'standing' });
+    const created = await client.createAngel({ kind: 'Standing' });
     const id = created.data.id;
-    const changed = await client.request('PUT', `/api/angels/${id}`, {
-      json: { height: 20, color: 'gold', material: 'wood', kinds: ['magnet', 'hanging'] },
-    });
-    assert.deepEqual(changed.data.kinds, ['hanging', 'magnet']);
-    assert.deepEqual((await client.get('/api/angels')).data.find((a) => a.id === id).kinds, ['hanging', 'magnet']);
-    const cleared = await client.request('PUT', `/api/angels/${id}`, { json: { height: 20, color: 'gold', material: 'wood', kinds: [] } });
-    assert.deepEqual(cleared.data.kinds, []);
+    const body = { height: 20, color: 'gold', material: 'wood' };
+    const changed = await client.request('PUT', `/api/angels/${id}`, { json: { ...body, kind: 'Magnet, Hanging' } });
+    assert.equal(changed.data.kind, 'Magnet, Hanging');
+    assert.equal((await client.get('/api/angels')).data.find((a) => a.id === id).kind, 'Magnet, Hanging');
+    const cleared = await client.request('PUT', `/api/angels/${id}`, { json: { ...body, kind: '' } });
+    assert.equal(cleared.data.kind, '');
+    const missing = await client.request('PUT', `/api/angels/${id}`, { json: body });
+    assert.equal(missing.data.kind, '', 'leaving it out clears it');
+    const bad = await client.request('PUT', `/api/angels/${id}`, { json: { ...body, kind: ['Hanging'] } });
+    assert.equal(bad.status, 400);
+  });
+
+  it('stores markup-like text verbatim', async () => {
+    const res = await client.createAngel({ kind: '<b>x</b>' });
+    assert.equal(res.data.kind, '<b>x</b>');
   });
 
   it('allows several colors and materials as one text (up to 50 characters in total)', async () => {
@@ -340,44 +341,80 @@ describe('kinds (hanging, standing, magnet)', () => {
   });
 });
 
-describe('databases from before the kinds field', () => {
-  it('are upgraded in place: every angel gets an empty list and keeps its data', async () => {
+describe('databases from earlier versions are upgraded in place', () => {
+  const ANGEL = '00000000-0000-4000-8000-000000000001';
+  const IMAGE = '00000000-0000-4000-8000-0000000000aa';
+
+  async function withOldDatabase(angelsSql, check) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'angels-old-'));
     try {
       fs.mkdirSync(path.join(dir, 'images'));
       fs.writeFileSync(path.join(dir, 'images', 'a.png'), PNG);
       const old = new DatabaseSync(path.join(dir, 'angels.db'));
       old.exec(`
-        CREATE TABLE angels (id TEXT PRIMARY KEY, height INTEGER NOT NULL, color TEXT NOT NULL, material TEXT NOT NULL);
+        ${angelsSql}
         CREATE TABLE images (id TEXT PRIMARY KEY, angel_id TEXT NOT NULL REFERENCES angels(id) ON DELETE CASCADE,
           seq INTEGER NOT NULL, file TEXT NOT NULL, type TEXT NOT NULL, UNIQUE (angel_id, seq));
         CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
         INSERT INTO meta VALUES ('seeded', '1');
-        INSERT INTO angels VALUES ('00000000-0000-4000-8000-000000000001', 42, 'teal', 'clay');
-        INSERT INTO images VALUES ('00000000-0000-4000-8000-0000000000aa', '00000000-0000-4000-8000-000000000001', 1, 'a.png', 'image/png');
+        INSERT INTO images VALUES ('${IMAGE}', '${ANGEL}', 1, 'a.png', 'image/png');
       `);
       old.close();
-
       const server = await startServer({ dataDir: dir });
       try {
-        const list = (await new Client(server.base).get('/api/angels')).data;
-        assert.equal(list.length, 1, 'no starting figures are added to an existing database');
-        assert.deepEqual(list[0], {
-          id: '00000000-0000-4000-8000-000000000001',
-          height: 42,
-          color: 'teal',
-          material: 'clay',
-          kinds: [],
-          images: [{ id: '00000000-0000-4000-8000-0000000000aa' }],
-        });
-        const c = await loggedIn(server.base);
-        const edited = await c.request('PUT', `/api/angels/${list[0].id}`, { json: { height: 42, color: 'teal', material: 'clay', kinds: ['standing'] } });
-        assert.deepEqual(edited.data.kinds, ['standing']);
+        await check(server);
       } finally {
         await server.stop();
       }
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('from before the kind field: every angel gets an empty kind and keeps its data', async () => {
+    await withOldDatabase(
+      `CREATE TABLE angels (id TEXT PRIMARY KEY, height INTEGER NOT NULL, color TEXT NOT NULL, material TEXT NOT NULL);
+       INSERT INTO angels VALUES ('${ANGEL}', 42, 'teal', 'clay');`,
+      async (server) => {
+        const list = (await new Client(server.base).get('/api/angels')).data;
+        assert.deepEqual(list, [{ id: ANGEL, height: 42, color: 'teal', material: 'clay', kind: '', images: [{ id: IMAGE }] }]);
+        const c = await loggedIn(server.base);
+        const edited = await c.request('PUT', `/api/angels/${ANGEL}`, { json: { height: 42, color: 'teal', material: 'clay', kind: 'Standing' } });
+        assert.equal(edited.data.kind, 'Standing');
+      },
+    );
+  });
+
+  it('from the version with a "kinds" column of codes: codes become readable text', async () => {
+    await withOldDatabase(
+      `CREATE TABLE angels (id TEXT PRIMARY KEY, height INTEGER NOT NULL, color TEXT NOT NULL, material TEXT NOT NULL, kinds TEXT NOT NULL DEFAULT '');
+       INSERT INTO angels VALUES ('${ANGEL}', 42, 'teal', 'clay', 'hanging,magnet');
+       INSERT INTO angels VALUES ('00000000-0000-4000-8000-000000000002', 7, 'red', 'wood', '');`,
+      async (server) => {
+        const list = (await new Client(server.base).get('/api/angels')).data;
+        assert.equal(list[0].kind, 'Hanging, Magnet');
+        assert.equal(list[1].kind, '');
+        assert.equal(list[0].kinds, undefined);
+      },
+    );
+  });
+
+  it('keeps already converted data when started again', async () => {
+    const server = await startServer();
+    const { dataDir } = server;
+    try {
+      const c = await loggedIn(server.base);
+      const made = await c.createAngel({ kind: 'hanging' });
+      await server.stop();
+      const again = await startServer({ dataDir });
+      try {
+        const kinds = (await new Client(again.base).get('/api/angels')).data.find((a) => a.id === made.data.id).kind;
+        assert.equal(kinds, 'hanging', 'a lower-case name typed by a person is not rewritten');
+      } finally {
+        await again.stop();
+      }
+    } finally {
+      fs.rmSync(dataDir, { recursive: true, force: true });
     }
   });
 });

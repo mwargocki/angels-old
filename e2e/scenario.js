@@ -75,11 +75,24 @@ async function setValue(selector, value) {
     e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
 }
 
-// Kinds are chosen in a dropdown: open it, tick the box, close it again.
-async function toggleKind(id, value) {
-  await page.click(`#${id} summary`);
-  await page.click(`#${id} input[value="${value}"]`);
-  await page.click(`#${id} summary`);
+// Colors, materials and kinds are all chosen in the same kind of list.
+const listOf = (id) => `#${id} ~ .picker`;
+const listValue = (id) => page.eval(`document.getElementById('${id}').value`);
+const listSummary = (id) => text(`${listOf(id)} .dd-value`);
+const listOptions = (id) => page.eval(`[...document.querySelectorAll('${listOf(id)} .picker-options .check')].map((l) => l.textContent.trim())`);
+const listShown = (id) => page.eval(`[...document.querySelectorAll('${listOf(id)} .picker-options .check')].filter((l) => l.getClientRects().length).length`);
+const isListOpen = (id) => page.eval(`document.querySelector('${listOf(id)}').open`);
+async function openList(id) {
+  await page.click(`${listOf(id)} summary`);
+  await sleep(150);
+}
+async function tickOption(id, label) {
+  const index = await page.eval(`[...document.querySelectorAll('${listOf(id)} .picker-options .check')].findIndex((l) => l.textContent.trim() === ${JSON.stringify(label)}) + 1`);
+  if (!index) throw new Error(`No option "${label}" in ${id}`);
+  await page.click(`${listOf(id)} .picker-options .check:nth-child(${index}) input`);
+}
+async function closeLists() {
+  await page.click({ x: 5, y: 5 });
 }
 
 async function login(base, user = 'alice', pass = 'correct horse battery staple') {
@@ -118,7 +131,7 @@ try {
   // 2
   await step('2. Guest search', async () => {
     const settle = () => sleep(500);
-    await page.fill('#find-material', 'wood');
+    await setValue('#find-material', 'wood');
     await settle();
     check('material "wood" -> 1', (await cardsShown()) === 1, String(await cardsShown()));
     check('counter "Showing 1 of 6"', (await text('#find-count')) === 'Showing 1 of 6');
@@ -144,7 +157,7 @@ try {
     check('Clear filters -> 6', (await cardsShown()) === 6);
     await setValue('#find-min', '');
     await setValue('#find-max', '');
-    check('suggestions offered', (await page.eval(`document.querySelectorAll('#material-options option').length`)) === 6);
+    check('the material list offers the six materials', (await listOptions('find-material')).length === 6, JSON.stringify(await listOptions('find-material')));
   });
 
   // 3
@@ -385,63 +398,81 @@ try {
     await page.setFiles('#add-files', [four[0]]);
     await setValue('#add-height', '77');
     await setValue('#add-color', 'red, rgb(10, 20, 30)');
-    await setValue('#add-material', 'wood, glass');
-    check('the closed dropdown says None', (await text('#add-kinds .dd-value')) === 'None');
-    check('the list is closed', !(await page.eval(`document.getElementById('add-kinds').open`)));
-    await page.click('#add-kinds summary');
-    check('clicking it opens the list', await page.eval(`document.getElementById('add-kinds').open`));
-    await page.click('#add-kinds input[value="magnet"]');
-    await page.click('#add-kinds input[value="hanging"]');
-    check('the dropdown shows the choice in a fixed order', (await text('#add-kinds .dd-value')) === 'Hanging, Magnet', await text('#add-kinds .dd-value'));
-    await page.screenshot(path.join(SHOTS, '09b-dropdown-open.png'));
-    await page.click({ x: 5, y: 5 });
-    check('clicking outside closes the list', !(await page.eval(`document.getElementById('add-kinds').open`)));
-    check('...and keeps the choice', (await page.eval(`document.querySelectorAll('#add-kinds input:checked').length`)) === 2);
+    check('the lists start empty: None', (await listSummary('add-material')) === 'None' && (await listSummary('add-kind')) === 'None');
+
+    await openList('add-material');
+    await tickOption('add-material', 'wood');
+    await tickOption('add-material', 'glass');
+    check('material: ticking writes the field in the order of ticking', (await listValue('add-material')) === 'wood, glass', await listValue('add-material'));
+    await closeLists();
+
+    await openList('add-kind');
+    check('kind: no figure has a kind, so nothing is offered', (await listOptions('add-kind')).length === 0);
+    check('...and the list says so', (await text(`${listOf('add-kind')} .picker-empty`)) === 'Nothing yet. Type a name and press Enter.');
+    await page.type('Hanging');
+    await page.key('Enter');
+    await page.type('Magnet');
+    await page.key('Enter');
+    check('kind: the closed list shows the choice', (await listSummary('add-kind')) === 'Hanging, Magnet', await listSummary('add-kind'));
+    await page.screenshot(path.join(SHOTS, '09b-kind-list.png'));
+    await closeLists();
+    check('clicking outside closes the list and keeps the choice', !(await isListOpen('add-kind')) && (await listValue('add-kind')) === 'Hanging, Magnet');
     await page.click('#add-submit');
     await page.waitFor(`document.querySelectorAll('.card').length === 8`, { timeout: 15000 });
     await sleep(1800);
-    check('the add form clears the kinds too', (await page.eval(`document.querySelectorAll('#add-kinds input:checked').length`)) === 0 && (await text('#add-kinds .dd-value')) === 'None');
+    check('the add form clears all three lists', (await listSummary('add-kind')) === 'None' && (await listSummary('add-material')) === 'None' && (await listSummary('add-color')) === 'None');
     check('two colors give two swatches', (await page.eval(`document.querySelectorAll('${color} .swatch').length`)) === 2);
     check('a color with commas inside brackets stays one color', (await page.eval(`[...document.querySelectorAll('${color} .color-item')].map((e) => e.textContent.trim())`)).join('|') === 'red|rgb(10, 20, 30)');
-    check('the card lists the kinds in a fixed order', (await text(`${lastCard} .fact-kind`)) === 'Hanging, Magnet', await text(`${lastCard} .fact-kind`));
-    check('cards without kinds do not show the row', await page.eval(`document.querySelector('#gallery .card:first-child .kind-row').hidden`));
-    const colorSuggestions = await page.eval(`[...document.querySelectorAll('#add-color ~ .picker .picker-options .check')].map((l) => l.textContent.trim())`);
-    check('suggestions offer each color separately', colorSuggestions.includes('red') && colorSuggestions.includes('rgb(10, 20, 30)') && !colorSuggestions.includes('red, rgb(10, 20, 30)'), JSON.stringify(colorSuggestions));
+    check('the card shows the kind as typed', (await text(`${lastCard} .fact-kind`)) === 'Hanging, Magnet', await text(`${lastCard} .fact-kind`));
+    check('the card shows the materials', (await text(`${lastCard} .fact-material`)) === 'wood, glass');
+    check('cards without a kind do not show the row', await page.eval(`document.querySelector('#gallery .card:first-child .kind-row').hidden`));
+    const colorOptions = await listOptions('add-color');
+    check('the color list offers each color separately', colorOptions.includes('red') && colorOptions.includes('rgb(10, 20, 30)') && !colorOptions.includes('red, rgb(10, 20, 30)'), JSON.stringify(colorOptions));
+    const kindNow = await listOptions('find-kind');
+    check('the kinds the new figure has are now offered in the other lists, and only those', kindNow.join() === 'Hanging,Magnet', kindNow.join());
 
-    // searching
+    // searching, several values need all of them
     await page.scrollIntoView('#find-form');
-    await setValue('#find-color', 'rgb');
-    await sleep(500);
-    check('searching one color of a list finds the figure', (await cardsShown()) === 1);
     await setValue('#find-color', 'rgb(10, 20, 30), red');
     await sleep(500);
-    check('searching two colors (any order) finds the figure that has both', (await cardsShown()) === 1);
+    check('two colors (any order): the figure that has both', (await cardsShown()) === 1);
     await setValue('#find-color', 'red, gold');
     await sleep(500);
-    check('"red, gold" finds nothing: no figure has both', (await cardsShown()) === 0, String(await cardsShown()));
+    check('"red, gold": no figure has both', (await cardsShown()) === 0, String(await cardsShown()));
     await setValue('#find-color', 'red');
     await sleep(500);
-    check('"red" alone finds every figure with red (the seed, the one edited in step 9, the new one)', (await cardsShown()) === 3, String(await cardsShown()));
+    check('"red" alone: every figure with red (seed, step 9, new)', (await cardsShown()) === 3, String(await cardsShown()));
     await setValue('#find-color', 'red, ');
     await sleep(500);
     check('a trailing comma adds no condition', (await cardsShown()) === 3);
-    await page.fill('#find-material', 'glass, wood');
+    await setValue('#find-color', '');
+    await setValue('#find-material', 'glass, wood');
     await sleep(500);
-    check('two materials: needs both ("glass, wood" -> the new figure)', (await cardsShown()) === 1);
+    check('two materials need both ("glass, wood" -> the new figure)', (await cardsShown()) === 1);
     await page.click('#find-clear');
     await sleep(500);
-    check('the find dropdown says Any', (await text('#find-kinds .dd-value')) === 'Any');
-    await toggleKind('find-kinds', 'standing');
+    check('Clear resets every search list to Any', (await listSummary('find-color')) === 'Any' && (await listSummary('find-material')) === 'Any' && (await listSummary('find-kind')) === 'Any');
+
+    await setValue('#find-kind', 'Standing');
     await sleep(500);
-    check('kind "Standing" -> 0 figures', (await cardsShown()) === 0);
-    check('the closed dropdown shows the choice', (await text('#find-kinds .dd-value')) === 'Standing');
-    await toggleKind('find-kinds', 'magnet');
+    check('kind "Standing" (no figure has it) -> 0 figures', (await cardsShown()) === 0);
+    await setValue('#find-kind', 'Magnet, Standing');
     await sleep(500);
-    check('kinds "Standing" or "Magnet" -> the magnet figure', (await cardsShown()) === 1);
+    check('kinds "Magnet, Standing" need both -> 0 figures', (await cardsShown()) === 0);
+    await setValue('#find-kind', '');
+    await sleep(300);
+    await openList('find-kind');
+    await tickOption('find-kind', 'Magnet');
+    await sleep(500);
+    check('kind "Magnet" -> the magnet figure', (await cardsShown()) === 1 && (await listValue('find-kind')) === 'Magnet');
+    await tickOption('find-kind', 'Hanging');
+    await sleep(500);
+    check('kinds "Magnet, Hanging" -> still that figure', (await cardsShown()) === 1);
     check('the counter says Showing 1 of 8', (await text('#find-count')) === 'Showing 1 of 8', await text('#find-count'));
+    await closeLists();
     await page.click('#find-clear');
     await sleep(500);
-    check('Clear unticks the kinds and shows everything', (await cardsShown()) === 8 && (await page.eval(`document.querySelectorAll('#find-kinds input:checked').length`)) === 0 && (await text('#find-kinds .dd-value')) === 'Any');
+    check('Clear shows everything again', (await cardsShown()) === 8);
 
     // the preview
     await page.scrollIntoView(`${lastCard} .card-photo`);
@@ -449,11 +480,11 @@ try {
     await page.waitFor(`document.getElementById('viewer').open`);
     await sleep(800);
     check('preview shows both swatches', (await page.eval(`document.querySelectorAll('#v-color .swatch').length`)) === 2);
-    check('preview shows the kinds', (await text('#v-kind')) === 'Hanging, Magnet' && !(await page.eval(`document.getElementById('v-kind-row').hidden`)));
+    check('preview shows the kind', (await text('#v-kind')) === 'Hanging, Magnet' && !(await page.eval(`document.getElementById('v-kind-row').hidden`)));
     await page.screenshot(path.join(SHOTS, '09b-preview-kinds.png'));
     await page.key('ArrowRight', { shift: true });
     await sleep(400);
-    check('the kind row disappears for a figure without kinds', await page.eval(`document.getElementById('v-kind-row').hidden`));
+    check('the kind row disappears for a figure without a kind', await page.eval(`document.getElementById('v-kind-row').hidden`));
     await page.key('Escape');
     await sleep(500);
 
@@ -461,21 +492,20 @@ try {
     await page.click(`${lastCard} .card-actions .btn:first-child`);
     await page.waitFor(`document.getElementById('edit-dialog').open`);
     await sleep(400);
-    const ticked = await page.eval(`[...document.querySelectorAll('#edit-kinds input:checked')].map((b) => b.value).join(',')`);
-    check('the edit window ticks the current kinds', ticked === 'hanging,magnet', ticked);
-    check('the edit dropdown shows the current kinds', (await text('#edit-kinds .dd-value')) === 'Hanging, Magnet');
-    await page.click('#edit-kinds summary');
-    await page.click('#edit-kinds input[value="magnet"]');
-    await page.click('#edit-kinds input[value="standing"]');
+    check('the edit lists show the current values', (await listSummary('edit-kind')) === 'Hanging, Magnet' && (await listSummary('edit-material')) === 'wood, glass' && (await listSummary('edit-color')) === 'red, rgb(10, 20, 30)');
+    await openList('edit-kind');
+    await tickOption('edit-kind', 'Magnet');
+    await page.type('Standing');
+    await page.key('Enter');
+    check('unticking and ticking changes the value', (await listValue('edit-kind')) === 'Hanging, Standing', await listValue('edit-kind'));
     await page.screenshot(path.join(SHOTS, '09b-edit-kinds.png'));
     await page.key('Escape');
     await sleep(300);
-    check('Esc closes only the list, not the edit window', !(await page.eval(`document.getElementById('edit-kinds').open`)) && (await isOpen('#edit-dialog')));
+    check('Esc closes only the list, not the edit window', !(await isListOpen('edit-kind')) && (await isOpen('#edit-dialog')));
     await page.click('#edit-save');
     await page.waitFor(`!document.getElementById('edit-dialog').open`);
     await sleep(500);
-    check('saving changes the kinds on the card', (await text(`${lastCard} .fact-kind`)) === 'Hanging, Standing', await text(`${lastCard} .fact-kind`));
-    await page.screenshot(path.join(SHOTS, '09b-card-kinds.png'));
+    check('saving changes the kind on the card', (await text(`${lastCard} .fact-kind`)) === 'Hanging, Standing', await text(`${lastCard} .fact-kind`));
 
     // clean up through the UI, so the page stays in step with the server
     await page.click(`${lastCard} .card-actions .btn-danger`);
@@ -483,95 +513,108 @@ try {
   });
 
   // 9c
-  await step('9c. Color list with ticks, a filter box and your own names', async () => {
-    const optionTexts = (id) => page.eval(`[...document.querySelectorAll('#${id} ~ .picker .picker-options .check')].map((l) => l.textContent.trim())`);
-    const shownOptions = (id) => page.eval(`[...document.querySelectorAll('#${id} ~ .picker .picker-options .check')].filter((l) => l.getClientRects().length).length`);
-    const summaryText = (id) => text(`#${id} ~ .picker .dd-value`);
-    const hiddenValue = (id) => page.eval(`document.getElementById('${id}').value`);
+  await step('9c. The lists: ticks, a filter box and your own names', async () => {
+    for (const field of ['color', 'material', 'kind']) {
+      const id = `add-${field}`;
+      await page.scrollIntoView('#add-form');
+      await openList(id);
+      check(`${field}: the list opens and the filter box has the focus`, (await isListOpen(id)) && (await page.eval(`document.activeElement.classList.contains('picker-filter')`)));
+      const all = await listOptions(id);
+      if (field === 'kind') check('kind: with no kinds in the gallery the list offers nothing', all.length === 0);
+      else check(`${field}: options are sorted and unique`, all.length > 0 && all.join() === [...all].sort((a, b) => a.localeCompare(b)).join() && new Set(all.map((o) => o.toLowerCase())).size === all.length, JSON.stringify(all));
+      if (field === 'color') check('color: known colors show a swatch', (await page.eval(`document.querySelectorAll('${listOf(id)} .picker-options .swatch').length`)) >= 6);
 
-    await page.scrollIntoView('#add-form');
-    check('the add form starts with nothing chosen', (await summaryText('add-color')) === 'None');
-    await page.click('#add-color ~ .picker summary');
-    check('the list opens', await page.eval(`document.querySelector('#add-color ~ .picker').open`));
+      if (all.length) {
+        const sample = all[0];
+        await page.type(sample.slice(0, 2));
+        await sleep(100);
+        const narrowed = await listOptions(id);
+        check(`${field}: typing "${sample.slice(0, 2)}" narrows the list`, narrowed.length >= 1 && narrowed.length <= all.length && narrowed.every((o) => o.toLowerCase().includes(sample.slice(0, 2).toLowerCase())), JSON.stringify(narrowed));
+        await page.eval(`document.querySelector('${listOf(id)} .picker-filter').select()`);
+      }
+      await page.type('zzz own');
+      await sleep(100);
+      check(`${field}: an unknown name leaves only the Add row`, (await listShown(id)) === 0 && (await text(`${listOf(id)} .picker-add`)) === 'Add “zzz own”');
+      await page.key('Enter');
+      await sleep(100);
+      check(`${field}: Enter adds it, ticked, and does not submit the form`, (await listValue(id)).endsWith('zzz own') && (await page.eval(`document.querySelectorAll('.card').length`)) === 7);
+      await page.type('ZZZ OWN');
+      await page.key('Enter');
+      check(`${field}: the same name in other letters is not added twice`, (await listValue(id)).split(', ').filter((v) => v.toLowerCase() === 'zzz own').length === 1, await listValue(id));
+      if (field === 'color') await page.screenshot(path.join(SHOTS, '09c-picker.png'));
+      await page.key('Escape');
+      await sleep(200);
+      check(`${field}: Esc closes the list and keeps the choice`, !(await isListOpen(id)) && (await listValue(id)).includes('zzz own'));
+    }
+    await page.eval(`document.getElementById('add-form').reset()`);
     await sleep(150);
-    check('the filter box has the focus', await page.eval(`document.activeElement.classList.contains('picker-filter')`));
-    const all = await optionTexts('add-color');
-    check('it lists every color already in the gallery, sorted, once each', ['blue', 'gold', 'green', 'pink', 'red', 'silver'].every((c) => all.includes(c)) && all.join() === [...all].sort((a, b) => a.localeCompare(b)).join(), JSON.stringify(all));
-    check('known colors show a swatch', (await page.eval(`document.querySelectorAll('#add-color ~ .picker .picker-options .swatch').length`)) >= 6);
+    check('resetting the form empties all lists', (await listSummary('add-color')) === 'None' && (await listSummary('add-material')) === 'None' && (await listSummary('add-kind')) === 'None' && (await listValue('add-kind')) === '');
 
-    await page.click('#add-color ~ .picker .picker-options .check:nth-child(2) input');
-    const first = await hiddenValue('add-color');
-    await page.click(`#add-color ~ .picker .picker-options .check:nth-child(4) input`);
-    const second = await hiddenValue('add-color');
-    check('ticking writes the field, in the order of ticking', first.split(', ').length === 1 && second.startsWith(first + ', ') && second.split(', ').length === 2, `${first} | ${second}`);
-    check('the closed list shows the choice', (await summaryText('add-color')) === second);
-
-    await page.type('gre');
-    await sleep(100);
-    check('typing narrows the list ("gre" -> green)', (await shownOptions('add-color')) === 1 && (await optionTexts('add-color'))[0] === 'green', JSON.stringify(await optionTexts('add-color')));
-    check('a name that is not on the list can be added', (await text('#add-color ~ .picker .picker-add')) === 'Add “gre”', await text('#add-color ~ .picker .picker-add'));
-    await page.eval(`document.querySelector('#add-color ~ .picker .picker-filter').select()`);
-    await page.type('teal');
-    await sleep(100);
-    check('typing an unknown name leaves no options but "Add"', (await shownOptions('add-color')) === 0 && (await text('#add-color ~ .picker .picker-add')) === 'Add “teal”');
-    await page.key('Enter');
-    await sleep(100);
-    check('Enter adds it, ticked', (await hiddenValue('add-color')).endsWith(', teal') && (await page.eval(`document.querySelector('#add-color ~ .picker .picker-filter').value`)) === '');
-    check('Enter did not submit the form', (await page.eval(`document.querySelectorAll('.card').length`)) === 7);
-    check('the new name is now in the list, ticked', (await page.eval(`[...document.querySelectorAll('#add-color ~ .picker .check')].some((l) => l.textContent.trim() === 'teal' && l.querySelector('input').checked)`)));
-    await page.type('TEAL');
-    await page.key('Enter');
-    check('adding the same name again (any case) does not duplicate it', (await hiddenValue('add-color')).split(', ').filter((c) => c.toLowerCase() === 'teal').length === 1, await hiddenValue('add-color'));
-    await page.screenshot(path.join(SHOTS, '09c-picker.png'));
+    // keyboard only: Space ticks, the focus stays on the box, Esc closes just the list
+    await page.scrollIntoView('#add-form');
+    await openList('add-color');
+    await page.key('Tab');
+    await page.key(' ');
+    const stillOnBox = await page.eval(`document.activeElement.type === 'checkbox' && document.activeElement.closest('.picker') !== null`);
+    check('Space ticks the focused box and the focus stays on it', stillOnBox && (await listValue('add-color')).length > 0, await listValue('add-color'));
+    await page.key('Tab');
+    await page.key(' ');
+    check('Tab moves to the next box, Space ticks it', (await listValue('add-color')).split(', ').length === 2, await listValue('add-color'));
     await page.key('Escape');
     await sleep(200);
-    check('Esc closes the list and keeps the choice', !(await page.eval(`document.querySelector('#add-color ~ .picker').open`)) && (await hiddenValue('add-color')).includes('teal'));
+    check('Esc closes the list and gives the focus back to its header', !(await isListOpen('add-color')) && (await page.eval(`document.activeElement.tagName === 'SUMMARY'`)));
+    await page.eval(`document.getElementById('add-form').reset()`);
+    await sleep(150);
 
-    // untick through the list
-    await page.click('#add-color ~ .picker summary');
-    await page.click('#add-color ~ .picker .picker-options .check:last-child input');
-    await page.click({ x: 5, y: 5 });
-    check('clicking outside closes it', !(await page.eval(`document.querySelector('#add-color ~ .picker').open`)));
-
-    // the form still validates: empty color opens the list instead of failing silently
-    await page.eval(`document.getElementById('add-color').value = ''; document.getElementById('add-color').dispatchEvent(new Event('input'))`);
+    // required fields: an empty color or material opens the list instead of failing silently
     await setValue('#add-height', '5');
-    await setValue('#add-material', 'x');
+    await setValue('#add-color', 'blue');
     await page.setFiles('#add-files', [four[0]]);
     await page.click('#add-submit');
     await sleep(400);
-    check('an empty color is refused and the list opens', await page.eval(`document.querySelector('#add-color ~ .picker').open`));
+    check('an empty material is refused and its list opens', await isListOpen('add-material'));
+    await page.key('Escape');
+    await setValue('#add-material', 'x');
+    await setValue('#add-color', '');
+    await page.click('#add-submit');
+    await sleep(400);
+    check('an empty color is refused and its list opens', await isListOpen('add-color'));
     check('...and nothing was saved', (await apiList()).length === 7);
     await page.key('Escape');
-    await page.setFiles('#add-files', []);
     await page.eval(`document.getElementById('add-form').reset()`);
-    await sleep(100);
-    check('resetting the form empties the list too', (await summaryText('add-color')) === 'None' && (await hiddenValue('add-color')) === '');
 
-    // search panel: the same list, "Any" when empty
-    await page.scrollIntoView('#find-form');
-    check('the search list says Any', (await summaryText('find-color')) === 'Any');
-    await page.click('#find-color ~ .picker summary');
-    await page.click('#find-color ~ .picker .picker-options .check:nth-child(2) input');
-    await sleep(500);
-    check('ticking a color filters the gallery at once', (await cardsShown()) >= 1 && (await cardsShown()) < 7, String(await cardsShown()));
-    await page.type('gol');
-    await sleep(100);
-    check('"gol" narrows the options to gold', (await shownOptions('find-color')) === 1);
+    // a kind of your own, end to end: add a figure, see it offered everywhere, remove it
+    await page.setFiles('#add-files', [four[0]]);
+    await setValue('#add-height', '9');
+    await setValue('#add-color', 'blue');
+    await setValue('#add-material', 'clay');
+    await openList('add-kind');
+    await page.type('Wall plaque');
+    await page.key('Enter');
     await page.key('Escape');
-    await page.click('#find-clear');
+    await sleep(200);
+    await page.click('#add-submit');
+    await page.waitFor(`document.querySelectorAll('.card').length === 8`, { timeout: 15000 });
+    await sleep(1500);
+    check('the card shows the kind you typed', (await text(`${lastCard} .fact-kind`)) === 'Wall plaque');
+    const offered = await listOptions('find-kind');
+    check('your own kind is offered in the lists, and nothing else', offered.join() === 'Wall plaque', offered.join());
+    await page.scrollIntoView('#find-form');
+    await openList('find-kind');
+    await tickOption('find-kind', 'Wall plaque');
     await sleep(500);
-    check('Clear empties the search list and shows everything', (await summaryText('find-color')) === 'Any' && (await cardsShown()) === 7);
+    check('and the search finds it', (await cardsShown()) === 1, `${await cardsShown()} shown, find-kind=${JSON.stringify(await listValue('find-kind'))}, filter=${JSON.stringify(await page.eval(`document.getElementById('find-count').textContent`))}`);
+    await closeLists();
+    await page.click('#find-clear');
+    await sleep(400);
 
-    // edit window
+    // edit window: values shown, custom color saved and offered afterwards
     await page.scrollIntoView(`${lastCard} .card-actions .btn:first-child`);
     await page.click(`${lastCard} .card-actions .btn:first-child`);
     await page.waitFor(`document.getElementById('edit-dialog').open`);
     await sleep(400);
-    const current = await text(`${lastCard} .fact-color`);
-    check('the edit window shows the current colors', (await summaryText('edit-color')) === (await hiddenValue('edit-color')) && (await summaryText('edit-color')).length > 0, await summaryText('edit-color'));
-    await page.click('#edit-color ~ .picker summary');
-    await sleep(150);
+    check('the edit lists show the current values', (await listSummary('edit-kind')) === 'Wall plaque' && (await listSummary('edit-material')) === 'clay');
+    await openList('edit-color');
     await page.type('indigo');
     await page.key('Enter');
     await page.key('Escape');
@@ -581,17 +624,24 @@ try {
     await page.waitFor(`!document.getElementById('edit-dialog').open`);
     await sleep(500);
     check('the added color is saved and shown on the card', (await text(`${lastCard} .fact-color`)).includes('indigo'), await text(`${lastCard} .fact-color`));
-    check('...and is offered in the lists afterwards', (await optionTexts('find-color')).includes('indigo'));
-    void current;
+    check('...and is offered in the lists afterwards', (await listOptions('find-color')).includes('indigo'));
+    await page.click(`${lastCard} .card-actions .btn-danger`);
+    await page.waitFor(`document.querySelectorAll('.card').length === 7`, { timeout: 5000 });
 
-    // put the color back so later steps see what they expect
-    await page.click(`${lastCard} .card-actions .btn:first-child`);
-    await page.waitFor(`document.getElementById('edit-dialog').open`);
-    await sleep(300);
-    await setValue('#edit-color', 'red');
-    await page.click('#edit-save');
-    await page.waitFor(`!document.getElementById('edit-dialog').open`);
+    // the search lists: ticking filters at once, "Any" when empty
+    await page.scrollIntoView('#find-form');
+    check('the search lists say Any', (await listSummary('find-color')) === 'Any');
+    await openList('find-color');
+    await tickOption('find-color', 'gold');
     await sleep(500);
+    check('ticking a color filters the gallery at once', (await cardsShown()) === 1, String(await cardsShown()));
+    await page.type('gol');
+    await sleep(100);
+    check('typing narrows the options', (await listShown('find-color')) === 1);
+    await page.key('Escape');
+    await page.click('#find-clear');
+    await sleep(500);
+    check('Clear empties the lists and shows everything', (await listSummary('find-color')) === 'Any' && (await cardsShown()) === 7);
   });
 
   // 10
@@ -784,7 +834,7 @@ try {
     await page.key('Escape');
     await sleep(200);
     check('closing works', !(await isOpen('#viewer')));
-    await page.fill('#find-material', 'glass');
+    await setValue('#find-material', 'glass');
     await sleep(100);
     check('search works (instantly, no fade)', (await cardsShown()) >= 1 && (await cardsShown()) < 6);
     await page.reducedMotion(false);

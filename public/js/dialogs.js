@@ -1,6 +1,6 @@
 import { ApiError, api, imageUrl, messageFor } from './api.js';
 import { mergeAngel, state } from './state.js';
-import { $, h, readKinds, replaceChildren, setKinds } from './util.js';
+import { $, h, replaceChildren } from './util.js';
 
 export function createLoginDialog({ onSuccess }) {
   const dialog = $('#login-dialog');
@@ -53,6 +53,7 @@ export function createEditDialog({ onSaved, onPhotosChanged }) {
   const height = $('#edit-height');
   const color = $('#edit-color');
   const material = $('#edit-material');
+  const kind = $('#edit-kind');
   const message = $('#edit-message');
   const status = $('#edit-status');
   const count = $('#edit-count');
@@ -136,7 +137,7 @@ export function createEditDialog({ onSaved, onPhotosChanged }) {
     setBusy(true);
     message.textContent = '';
     try {
-      const fields = { height: Number(height.value), color: color.value, material: material.value, kinds: readKinds($('#edit-kinds')) };
+      const fields = { height: Number(height.value), color: color.value, material: material.value, kind: kind.value };
       const fresh = mergeAngel(await api.update(angel.id, fields));
       dialog.close();
       onSaved(fresh);
@@ -154,9 +155,10 @@ export function createEditDialog({ onSaved, onPhotosChanged }) {
       angel = target;
       height.value = target.height;
       color.value = target.color;
-      color.dispatchEvent(new Event('input'));
       material.value = target.material;
-      setKinds($('#edit-kinds'), target.kinds);
+      kind.value = target.kind;
+      // the lists follow the fields
+      for (const input of [color, material, kind]) input.dispatchEvent(new Event('input'));
       message.textContent = '';
       status.textContent = '';
       busy = false;

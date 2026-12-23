@@ -231,6 +231,12 @@ input::file-selector-button {
   margin-right: 0;
 }
 
+.picker-empty {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .picker-add {
   width: 100%;
   margin-top: 4px;
@@ -309,15 +315,6 @@ input::file-selector-button {
 .dropdown .check {
   display: flex;
   margin-right: 0;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .tip {
