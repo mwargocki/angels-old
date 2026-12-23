@@ -205,7 +205,7 @@ try {
     await page.scrollIntoView('#add-form');
     await page.click('#add-submit');
     await page.waitFor(`document.querySelectorAll('.card').length === 7`, { timeout: 15000 });
-    check('badge "⟲ 1/4"', (await text(`${lastCard} .badge`)) === '⟲ 1/4', await text(`${lastCard} .badge`));
+    check('badge "⟲ 4" (number of photos)', (await text(`${lastCard} .badge`)) === '⟲ 4', await text(`${lastCard} .badge`));
     check('falls from the sky', await seenClass('fx-fall'));
     await sleep(1800);
     const r = await page.rect(lastCard);
@@ -216,28 +216,23 @@ try {
   });
 
   // 7
-  await step('7. Rotating a card', async () => {
+  await step('7. A card in the gallery cannot be rotated', async () => {
     await page.scrollIntoView(`${lastCard} .card-photo`);
+    const cover = () => page.eval(`document.querySelector('${lastCard} .card-photo img').getAttribute('src')`);
+    const before = await cover();
     await page.focus(`${lastCard} .card-photo`);
     await page.key('ArrowRight');
     await sleep(150);
-    check('→ shows the second photo "2/4"', (await text(`${lastCard} .badge`)) === '⟲ 2/4', await text(`${lastCard} .badge`));
+    check('→ on a card does nothing', (await cover()) === before && !(await isOpen('#viewer')));
     const c = await page.center(`${lastCard} .card-photo`);
     await page.drag(c, { x: c.x - c.w * 0.3, y: c.y });
-    await sleep(150);
-    check('drag left by 30% -> next photo "3/4"', (await text(`${lastCard} .badge`)) === '⟲ 3/4', await text(`${lastCard} .badge`));
-    check('the click ending a drag does not open the preview', !(await isOpen('#viewer')));
-    await page.drag(c, { x: c.x - 4, y: c.y }, { steps: 3 });
     await sleep(500);
-    check('a move under 6 px does not rotate', (await text(`${lastCard} .badge`)) === '⟲ 3/4');
-    check('...and counts as a click (opens the preview)', await isOpen('#viewer'));
+    check('dragging a card does not turn the photo', (await cover()) === before);
     await page.key('Escape');
-    await sleep(300);
-    check('Esc closes it', !(await isOpen('#viewer')));
-    await page.drag(c, { x: c.x + c.w * 0.3, y: c.y });
-    await sleep(150);
-    check('drag right -> previous photo "2/4"', (await text(`${lastCard} .badge`)) === '⟲ 2/4', await text(`${lastCard} .badge`));
-    check('no preview after that drag either', !(await isOpen('#viewer')));
+    await sleep(400);
+    check('the badge only counts photos', (await text(`${lastCard} .badge`)) === '⟲ 4');
+    check('the card has no drag cursor', (await page.eval(`getComputedStyle(document.querySelector('${lastCard} .card-photo')).cursor`)) === 'pointer');
+    check('closed again', !(await isOpen('#viewer')));
   });
 
   // 8
@@ -246,7 +241,7 @@ try {
     await page.key('Enter');
     await page.waitFor(`document.getElementById('viewer').open`);
     await sleep(800);
-    check('opens at the photo of the card', (await text('#v-view')) === 'View 2 / 4', await text('#v-view'));
+    check('opens at the cover', (await text('#v-view')) === 'View 1 / 4', await text('#v-view'));
     check('4 dots', (await page.eval(`document.querySelectorAll('#v-dots .dot').length`)) === 4);
     check('↺ and ↻ present', (await text('#v-ccw')) === '↺' && (await text('#v-cw')) === '↻');
     check('page behind does not scroll', (await page.eval(`getComputedStyle(document.documentElement).overflow`)) === 'hidden');
@@ -286,14 +281,13 @@ try {
     await sleep(1500);
     check('a manual turn stops auto-rotate', (await text('#v-view')) === afterManual && (await page.eval(`document.getElementById('v-play').getAttribute('aria-pressed')`)) === 'false');
 
-    const finalView = await text('#v-view');
+    const coverSrc = await page.eval(`document.querySelector('${lastCard} .card-photo img').getAttribute('src')`);
     await page.click('#v-close');
     await sleep(100);
     check('× closes immediately', !(await isOpen('#viewer')));
     check('scrolling restored', (await page.eval(`getComputedStyle(document.documentElement).overflow`)) !== 'hidden');
     await sleep(700);
-    const badge = await text(`${lastCard} .badge`);
-    check('card shows the photo the preview ended on', badge === `⟲ ${finalView.replace('View ', '').replace(' / ', '/')}`, `${badge} vs ${finalView}`);
+    check('the card still shows the cover after turning in the preview', (await page.eval(`document.querySelector('${lastCard} .card-photo img').getAttribute('src')`)) === coverSrc);
     check('no flight leftovers', (await page.eval(`document.querySelectorAll('.flight').length`)) === 0);
 
     await page.click(`${lastCard} .card-photo`);
@@ -373,7 +367,7 @@ try {
     await sleep(900);
     check('height shows 33 cm', (await text(`${lastCard} .fact-height`)) === '33 cm', await text(`${lastCard} .fact-height`));
     check('card pulses', await seenClass('fx-pulse'));
-    check('badge shows 12 photos', (await text(`${lastCard} .badge`)).endsWith('/12'), await text(`${lastCard} .badge`));
+    check('badge shows 12 photos', (await text(`${lastCard} .badge`)) === '⟲ 12', await text(`${lastCard} .badge`));
     await page.click('#find-clear');
   });
 
@@ -520,11 +514,12 @@ try {
     await page.screenshot(path.join(SHOTS, '15-mobile.png'));
     await page.scrollIntoView('#gallery .card:first-child .card-photo');
     const c = await page.center('#gallery .card:first-child .card-photo');
-    const before = await text('#gallery .card:first-child .badge');
+    const firstSrc = () => page.eval(`document.querySelector('#gallery .card:first-child .card-photo img').getAttribute('src')`);
+    const before = await firstSrc();
     await page.touchDrag(c, { x: c.x - c.w * 0.3, y: c.y });
     await sleep(200);
-    check('horizontal touch drag rotates', (await text('#gallery .card:first-child .badge')) !== before, `${before} -> ${await text('#gallery .card:first-child .badge')}`);
-    check('...without opening the preview', !(await isOpen('#viewer')));
+    check('horizontal touch drag on a card does not turn it', (await firstSrc()) === before);
+    check('...and does not open the preview', !(await isOpen('#viewer')));
     const y0 = await page.eval(`window.scrollY`);
     await page.touchDrag(c, { x: c.x, y: c.y - 250 });
     await sleep(300);

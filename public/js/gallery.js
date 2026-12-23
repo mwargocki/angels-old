@@ -2,10 +2,9 @@ import { imageUrl } from './api.js';
 import { matches } from './filter.js';
 import { countUp, playClass, reducedMotion, sparkleAround } from './fx.js';
 import { state } from './state.js';
-import { attachTurntable } from './turntable.js';
-import { h, replaceChildren, swatch, wrap } from './util.js';
+import { h, replaceChildren, swatch } from './util.js';
 
-// Keeps the photos of recently touched angels in the browser cache so turning never flickers.
+// Keeps the photos of recently touched angels in the browser cache so the preview never flickers when it turns.
 const preloaded = new Map();
 export function preload(angel) {
   const key = `${angel.id}:${angel.images.map((image) => image.id).join(',')}`;
@@ -71,25 +70,12 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
     const el = h('article', { class: 'card', dataset: { id: angel.id } }, inner);
     const entry = { angel, el, inner, img, badge, photo, heightEl, colorEl, materialEl, actions, hideTimer: 0 };
 
-    attachTurntable(photo, {
-      getCount: () => entry.angel.images.length,
-      getIndex: () => entry.angel.viewIndex,
-      setIndex: (index) => {
-        entry.angel.viewIndex = index;
-        paint(entry);
-      },
-      onInteract: () => preload(entry.angel),
-    });
+    // A card only shows the cover. Turning the photos happens in the preview.
     photo.addEventListener('click', () => onOpen(entry.angel));
     photo.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         onOpen(entry.angel);
-      } else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && entry.angel.images.length > 1) {
-        event.preventDefault();
-        preload(entry.angel);
-        entry.angel.viewIndex = wrap(entry.angel.viewIndex + (event.key === 'ArrowRight' ? 1 : -1), entry.angel.images.length);
-        paint(entry);
       }
     });
     photo.addEventListener('pointerenter', () => preload(entry.angel), { once: true });
@@ -123,12 +109,11 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
   function paint(entry) {
     const { angel } = entry;
     const count = angel.images.length;
-    angel.viewIndex = wrap(angel.viewIndex ?? 0, count);
-    const src = imageUrl(angel.id, angel.images[angel.viewIndex].id);
+    const src = imageUrl(angel.id, angel.images[0].id);
     if (entry.img.getAttribute('src') !== src) entry.img.src = src;
-    entry.img.alt = `Angel figurine, view ${angel.viewIndex + 1} of ${count}`;
+    entry.img.alt = 'Angel figurine, cover photo';
     entry.badge.hidden = count < 2;
-    entry.badge.textContent = `⟲ ${angel.viewIndex + 1}/${count}`;
+    entry.badge.textContent = `⟲ ${count}`;
   }
 
   function paintFacts(entry) {
@@ -259,12 +244,6 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
 
     refreshActions() {
       for (const entry of entries.values()) paintActions(entry);
-    },
-
-    // Shows the photo the angel remembers (after the preview turned it).
-    refreshPhoto(id) {
-      const entry = entries.get(id);
-      if (entry) paint(entry);
     },
 
     photoOf(id) {

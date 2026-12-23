@@ -35,7 +35,6 @@ export function createViewer(gallery) {
       if (index === angel.viewIndex) dot.setAttribute('aria-current', 'true');
       else dot.removeAttribute('aria-current');
     });
-    gallery.refreshPhoto(angel.id);
   }
 
   function fill({ swap = false } = {}) {
@@ -99,6 +98,7 @@ export function createViewer(gallery) {
     flight = null;
     img.style.opacity = '';
     angel = list[wrap(index + delta, list.length)];
+    angel.viewIndex = 0;
     preload(angel);
     fill({ swap: true });
   }
@@ -152,6 +152,7 @@ export function createViewer(gallery) {
   function open(target) {
     if (isOpen) return;
     angel = target;
+    angel.viewIndex = 0;
     preload(angel);
     const card = gallery.photoOf(angel.id);
     const from = card?.img.getBoundingClientRect();
@@ -171,9 +172,7 @@ export function createViewer(gallery) {
     flight?.cancel();
     flight = null;
     const from = img.getBoundingClientRect();
-    const sourceSrc = img.currentSrc || img.src;
     img.style.opacity = '';
-    gallery.refreshPhoto(angel.id);
     const card = gallery.photoOf(angel.id);
     if (dialog.open) dialog.close();
     document.documentElement.classList.remove('modal-open');
@@ -181,7 +180,8 @@ export function createViewer(gallery) {
       const to = card.img.getBoundingClientRect();
       if (inViewport(to)) {
         card.photo.classList.add('is-landing');
-        fly(sourceSrc, from, to, { duration: 420 }).finished.then(() => card.photo.classList.remove('is-landing'));
+        // The card shows the cover, so that is the picture that lands on it.
+        fly(card.img.currentSrc || card.img.src, from, to, { duration: 420 }).finished.then(() => card.photo.classList.remove('is-landing'));
       }
     }
   }

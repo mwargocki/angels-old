@@ -106,15 +106,10 @@
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  cursor: grab;
-  touch-action: pan-y;
+  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   background: rgba(8, 6, 30, 0.5);
-}
-
-.card-photo.is-dragging {
-  cursor: grabbing;
 }
 
 .card-photo.is-landing img {

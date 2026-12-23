@@ -57,13 +57,13 @@ Panel „Find angels” z polami: **materiał**, **kolor**, **wysokość od (cm)
 - Podczas podglądu strona pod spodem się nie przewija. Po zamknięciu przewijanie wraca.
 - Na telefonie panel z danymi jest pod zdjęciem w jednym rzędzie (wysokość, kolor, materiał).
 
-### FR-4. Wiele zdjęć i obracanie (talerz obrotowy)
+### FR-4. Wiele zdjęć i obracanie w podglądzie (talerz obrotowy)
 - Figurka ma **od 1 do 12 zdjęć**, uporządkowanych w **kolejności dodania**, która jest kolejnością obrotu (od frontu dookoła). Pierwsze zdjęcie to okładka. **Zdjęcia nie mają opisów**, liczy się tylko kolejność.
-- **Obracanie przeciąganiem w poziomie:** przeciągnięcie przez szerokość zdjęcia = jeden pełny obrót przez wszystkie zdjęcia. Przeciągnięcie w lewo pokazuje następne zdjęcie, w prawo poprzednie, z zawijaniem. Ruch mniejszy niż ok. 6 px to zwykłe kliknięcie. **Kliknięcie kończące przeciąganie nie otwiera podglądu.** Na ekranach dotykowych poziome przeciąganie obraca, a pionowe przewija stronę.
-- **Na karcie:** obracanie przeciąganiem i klawiszami ← → (po wybraniu zdjęcia). Odznaka w rogu „⟲ 2/4” (bieżące/wszystkie) widoczna tylko przy więcej niż jednym zdjęciu.
+- **Obracanie przeciąganiem w poziomie (tylko w podglądzie):** przeciągnięcie przez szerokość zdjęcia = jeden pełny obrót przez wszystkie zdjęcia. Przeciągnięcie w lewo pokazuje następne zdjęcie, w prawo poprzednie, z zawijaniem. Ruch mniejszy niż ok. 6 px to zwykłe kliknięcie. Na ekranach dotykowych poziome przeciąganie obraca, a pionowe przewija stronę. *(Kliknięcie kończące przeciąganie nie zamyka podglądu.)*
+- **Na karcie w galerii zdjęć nie da się obracać** (zmiana właściciela, 2026-12-23): karta zawsze pokazuje okładkę, a przeciąganie i klawisze ← → nic na niej nie robią. Odznaka w rogu „⟲ 4” (liczba zdjęć) jest widoczna tylko przy więcej niż jednym zdjęciu. Obracanie jest dostępne wyłącznie w podglądzie.
 - **W podglądzie:** obracanie przeciąganiem, przyciskami „↺” i „↻”, **kropkami** (jedna na zdjęcie, klik = to zdjęcie, aktywna wyróżniona), przyciskiem **autoobrotu** (play/pauza, ok. 0,7 s na zdjęcie, zatrzymuje się po ręcznym obrocie i przy zamknięciu/zmianie figurki), napis „View 2 / 4”. Klawisze ← → obracają; przy figurce z jednym zdjęciem ← → przechodzą między figurkami.
-- **Ciągłość:** podgląd startuje od zdjęcia, które pokazywała karta; po zamknięciu karta pokazuje to, na którym skończył podgląd; opuszczana figurka zapamiętuje swoje bieżące zdjęcie.
-- Wszystkie zdjęcia figurki ładują się z wyprzedzeniem przy pierwszej interakcji, żeby obrót nie migotał.
+- **Ciągłość:** podgląd zawsze startuje od okładki (także po przejściu do innej figurki). Karta nie zmienia zdjęcia po zamknięciu podglądu: zdjęcie wraca na kartę jako okładka.
+- Wszystkie zdjęcia figurki ładują się z wyprzedzeniem przy pierwszej interakcji, żeby obrót w podglądzie nie migotał (ładowanie rusza po najechaniu na kartę, jej wybraniu klawiaturą lub otwarciu podglądu).
 
 ### FR-5. Logowanie i wylogowanie
 - Gość widzi przycisk „Log in” w nagłówku i podpowiedź „Everyone can browse and search. Log in to add, edit or delete angels.”
@@ -170,16 +170,16 @@ Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem dan
 3. Próba zmiany jako gość (bezpośrednie żądanie DELETE/POST/PUT) → odmowa 401 bez zmiany danych.
 4. Zły login → „Wrong username or password.” Pięć błędnych prób → szósta, nawet z dobrym hasłem → komunikat o zbyt wielu próbach.
 5. Poprawne logowanie → „Signed in as …”, pojawia się panel dodawania i przyciski Edit/Delete.
-6. Dodaj figurkę z **4 zdjęciami naraz** (wysokość 20, „gold”, „wood”): nowa karta z odznaką „⟲ 1/4”, animacja „zlatuje”, przewinięcie do niej.
-7. Obrót karty: klawisz → na drugie zdjęcie („2/4”); przeciągnięcie w lewo o ok. 30% szerokości → następne zdjęcie; drobny ruch (<6 px) nie obraca; kliknięcie zaraz po przeciągnięciu **nie** otwiera podglądu.
-8. Podgląd: otwiera się od zdjęcia z karty; „View x / 4”, 4 kropki, ↺ ↻, kropka wybiera zdjęcie, ← → obracają i zawijają, Shift+→ przechodzi do innej figurki (pasującej do filtra), autoobrót przechodzi zdjęcia i zatrzymuje się po ręcznym obrocie; zamknięcie przyciskiem, Esc i kliknięciem w tło; karta pokazuje zdjęcie, na którym skończył podgląd.
+6. Dodaj figurkę z **4 zdjęciami naraz** (wysokość 20, „gold”, „wood”): nowa karta z odznaką „⟲ 4”, animacja „zlatuje”, przewinięcie do niej.
+7. Karta w galerii **nie obraca zdjęć**: klawisz → na karcie i przeciągnięcie jej zdjęcia nie zmieniają go (cały czas okładka, odznaka „⟲ 4”).
+8. Podgląd: otwiera się od okładki („View 1 / 4”); „View x / 4”, 4 kropki, ↺ ↻, kropka wybiera zdjęcie, ← → obracają i zawijają, Shift+→ przechodzi do innej figurki (pasującej do filtra), autoobrót przechodzi zdjęcia i zatrzymuje się po ręcznym obrocie; przeciągnięcie zdjęcia w podglądzie (ok. 30% szerokości) obraca je i nie zamyka podglądu, a drobny ruch (<6 px) nie obraca; zamknięcie przyciskiem, Esc i kliknięciem w tło; karta nadal pokazuje okładkę.
 9. Edycja: zmiana wysokości, koloru, materiału → karta pulsuje, wartości zaktualizowane; usunięcie zdjęcia „×” (licznik maleje, kolejność pozostałych bez zmian); dodanie 2 zdjęć (trafiają na koniec); usuwanie do jednego zdjęcia → ostatnie nie ma „×”; próba przekroczenia 12 → pominięcie z komunikatem.
 10. Walidacja: wysokość 0, „tall”, brak wysokości, pusty kolor, kolor 51 znaków, plik tekstowy zamiast obrazu, plik ponad 5 MB, brak pliku → odmowa i zrozumiały komunikat, bez zapisu.
 11. Bezpieczeństwo: zapytanie zmieniające dane bez tokenu CSRF → 403; z tokenem po wylogowaniu → 401; wgrany SVG ze skryptem nie wykonuje skryptu po otwarciu bezpośrednio; kolor `red;background:url(x)` nie powoduje wstrzyknięcia stylu; tekst `<b>x</b>` w kolorze wyświetla się dosłownie.
 12. Wylogowanie → widok gościa. Wygaśnięcie sesji (zakończ sesję po stronie serwera) i próba zmiany → okno logowania z komunikatem „Your session has ended…”.
 13. Kasowanie figurki → potwierdzenie, animacja, znika razem ze wszystkimi plikami zdjęć (sprawdź katalog danych).
 14. **Restart aplikacji:** dane, kolejność zdjęć i konta zostają; dane startowe nie pojawiają się ponownie.
-15. Układ na szerokości ok. 360 px: brak poziomego przewijania, panel danych w podglądzie pod zdjęciem, obsługa dotykiem (obrót poziomym przeciągnięciem, pionowe przewijanie działa).
+15. Układ na szerokości ok. 360 px: brak poziomego przewijania, panel danych w podglądzie pod zdjęciem, obsługa dotykiem (w podglądzie obrót poziomym przeciągnięciem; w galerii poziome przeciągnięcie karty nic nie robi, a pionowe przewijanie strony działa).
 16. Ustawienie „reduce motion”: brak animacji i tła na żywo, wszystkie funkcje działają.
 17. **Zasoby:** zmierz pamięć (RSS) po starcie, po załadowaniu strony i po wgraniu 3 zdjęć po 5 MB, najlepiej w środowisku z limitem 512 MB; zmierz czas startu. Podaj wyniki vs cele z sekcji 3.
 18. Powtórne ładowanie strony: zdjęcia pochodzą z cache przeglądarki (sprawdź nagłówki lub brak ponownych pobrań).
@@ -250,6 +250,7 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 7. **Sesje są w pamięci procesu.** Restart aplikacji wylogowuje wszystkich (dane i konta zostają).
 8. **Brak importu danych z sekcji 15** (`angels.json`).
 9. **Brak `Dockerfile`.** Uruchomienie jedną komendą: `npm start`.
+10. **Karta w galerii nie obraca zdjęć** (decyzja właściciela, 2026-12-23). Karta pokazuje okładkę, odznaka to liczba zdjęć („⟲ 4”), a obracanie jest tylko w podglądzie, który zawsze startuje od okładki. Zmienia to FR-4 (obracanie na karcie, ciągłość karta–podgląd) i punkty 6–8 oraz 15 scenariusza.
 
 ### 16.4 Pomiary (sekcja 3, punkt 17 scenariusza)
 Środowisko: Node 25.4, macOS arm64, host bez limitu pamięci (`npm run measure`).
