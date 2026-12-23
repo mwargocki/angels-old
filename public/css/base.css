@@ -1,0 +1,351 @@
+:root {
+  --bg-1: #0a0a22;
+  --bg-2: #1a0f3d;
+  --ink: #f4f1ff;
+  --muted: #b9b4d9;
+  --gold: #f3c969;
+  --gold-deep: #c99532;
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.16);
+  --danger: #ff8d8d;
+  --radius: 18px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background: var(--bg-1);
+}
+
+html.modal-open {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.5;
+  overflow-x: clip;
+  background:
+    radial-gradient(1200px 800px at 15% -10%, rgba(80, 52, 190, 0.38), transparent 60%),
+    radial-gradient(1000px 700px at 100% 10%, rgba(140, 60, 170, 0.28), transparent 60%),
+    linear-gradient(180deg, var(--bg-1), #150c35 60%, #0d0a26);
+  background-attachment: fixed;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ---- header ---- */
+
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(14px, 4vw, 32px);
+}
+
+.site-header {
+  padding-top: 18px;
+  text-align: center;
+}
+
+.authbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  flex-wrap: wrap;
+}
+
+.who {
+  color: var(--muted);
+}
+
+.who strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 4px auto 0;
+  max-width: 44rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---- panels and forms ---- */
+
+main {
+  padding-top: 26px;
+  padding-bottom: 40px;
+}
+
+.panel {
+  margin-bottom: 22px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+
+.panel h2 {
+  margin-bottom: 14px;
+  color: var(--gold);
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px 16px;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field > span {
+  font-size: 0.9rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.field small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="password"],
+input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 6, 30, 0.55);
+  color: var(--ink);
+  font: inherit;
+}
+
+input::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+input:focus {
+  border-color: var(--gold);
+}
+
+input:disabled {
+  opacity: 0.5;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.form-message {
+  grid-column: 1 / -1;
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--danger);
+  font-size: 0.95rem;
+}
+
+.form-message:empty {
+  min-height: 0;
+}
+
+.count {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+/* ---- buttons ---- */
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 20px;
+  border: 1px solid var(--gold-deep);
+  border-radius: 999px;
+  background: rgba(243, 201, 105, 0.08);
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 240, 190, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.btn:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 0.7s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(243, 201, 105, 0.18);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ffe08a, var(--gold-deep));
+  color: #2a1a05;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fff0b3, #dca83e);
+}
+
+.btn-small {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+
+.btn-danger {
+  border-color: rgba(255, 141, 141, 0.6);
+  color: var(--danger);
+  background: rgba(255, 141, 141, 0.08);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(255, 141, 141, 0.18);
+}
+
+/* ---- misc ---- */
+
+.empty {
+  margin: 30px auto;
+  padding: 26px;
+  max-width: 32rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.empty p {
+  margin: 0 0 12px;
+}
+
+.site-footer {
+  padding-block: 20px 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  vertical-align: -0.1em;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  transform: translateX(-50%);
+  max-width: min(92vw, 36rem);
+  padding: 12px 18px;
+  border: 1px solid var(--danger);
+  border-radius: 14px;
+  background: rgba(40, 10, 20, 0.92);
+  color: var(--ink);
+}
+
+/* ---- reduced motion: no animation anywhere, every feature still works ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  #sky,
+  .aurora,
+  .cursor-glow {
+    display: none !important;
+  }
+}

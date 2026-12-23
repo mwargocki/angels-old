@@ -1,0 +1,283 @@
+@property --orbit {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 22px;
+  perspective: 1400px;
+}
+
+/* The outer element carries reveal and event animations, the inner one the hover effects. */
+.card {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease;
+  }
+
+  .card:not(.in) {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+    filter: blur(10px);
+  }
+}
+
+.card.is-filtered {
+  opacity: 0 !important;
+  transform: scale(0.85) !important;
+  filter: blur(6px) !important;
+  pointer-events: none;
+  transition-duration: 0.3s !important;
+}
+
+.card-inner {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0);
+  transition: transform 0.35s ease, box-shadow 0.3s ease;
+}
+
+.card-inner.hover {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-8px);
+  transition: transform 0.08s linear, box-shadow 0.3s ease;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(243, 201, 105, 0.12);
+}
+
+/* A golden border that circles the card on hover or focus. */
+.card-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--orbit), transparent 0 68%, var(--gold) 86%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.card-inner:hover::before,
+.card-inner:focus-within::before {
+  opacity: 1;
+  animation: orbit 3.2s linear infinite;
+}
+
+@keyframes orbit {
+  to {
+    --orbit: 360deg;
+  }
+}
+
+.glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.26) 50%, transparent 62%);
+  transform: translateX(-130%);
+}
+
+.card-inner:hover .glare {
+  transform: translateX(130%);
+  transition: transform 0.9s ease;
+}
+
+.card-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  background: rgba(8, 6, 30, 0.5);
+}
+
+.card-photo.is-dragging {
+  cursor: grabbing;
+}
+
+.card-photo.is-landing img {
+  visibility: hidden;
+}
+
+.card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-photo img {
+    animation: levitate 6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -1.3s);
+  }
+}
+
+@keyframes levitate {
+  0%,
+  100% {
+    transform: scale(1.04) translateY(0);
+  }
+
+  50% {
+    transform: scale(1.04) translateY(-7px);
+  }
+}
+
+.badge {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(10, 8, 34, 0.7);
+  border: 1px solid var(--line);
+  color: var(--gold);
+  font-size: 0.85rem;
+  backdrop-filter: blur(6px);
+}
+
+.facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 16px 6px;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.fact-height {
+  color: var(--gold);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 16px;
+  margin-top: auto;
+}
+
+.card-actions[hidden] {
+  display: none;
+}
+
+.card:not(:has(.card-actions:not([hidden]))) .facts {
+  padding-bottom: 16px;
+}
+
+/* ---- event animations ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .card.fx-fall {
+    animation: fall 1.3s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+
+  .card.fx-fall .card-inner {
+    animation: flash 1.6s ease-out 0.7s both;
+  }
+
+  .card.fx-pulse .card-inner {
+    animation: pulse 0.9s ease-in-out;
+  }
+
+  .card.fx-ascend {
+    animation: ascend 0.8s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+    pointer-events: none;
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-75vh) scale(0.5) rotate(-9deg);
+    filter: brightness(2.2) blur(6px);
+  }
+
+  60% {
+    opacity: 1;
+    filter: brightness(1.6);
+  }
+
+  80% {
+    transform: translateY(14px) scale(1.03) rotate(1deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 230, 150, 0.9), 0 0 80px 30px rgba(255, 230, 150, 0.8);
+  }
+
+  100% {
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.05);
+    box-shadow: 0 0 46px 8px rgba(243, 201, 105, 0.55);
+  }
+}
+
+@keyframes ascend {
+  to {
+    opacity: 0;
+    transform: translateY(-140px) scale(0.8);
+    filter: blur(8px) brightness(1.8);
+  }
+}

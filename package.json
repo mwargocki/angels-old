@@ -1,0 +1,18 @@
+{
+  "name": "angel-gallery",
+  "version": "1.0.0",
+  "description": "Angel Gallery: a small gallery of angel figurines with turntable photos",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "check": "node tools/check.js",
+    "hash-password": "node tools/hash-password.js",
+    "e2e": "node e2e/scenario.js",
+    "measure": "node e2e/resources.js"
+  }
+}
