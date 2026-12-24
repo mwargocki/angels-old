@@ -47,6 +47,33 @@ Panel „Znajdź anioły” z polami: **materiał**, **kolor**, **wysokość od 
 - Pokazuj licznik „Wyświetlono X z Y”. Gdy „od” jest większe niż „do”, pokaż to w liczniku i pokaż zero wyników. Gdy nic nie pasuje: „Żaden anioł nie pasuje do tych filtrów.” z przyciskiem „Wyczyść filtry”.
 - **Kolor, materiał i rodzaj wybiera się z listy rozwijanej z polami wyboru** (taka sama w wyszukiwarce, w formularzu dodawania i w oknie edycji). Lista zawiera wartości, które już są w galerii (każda raz, posortowane, kolory z próbką). Lista rodzajów pokazuje **wyłącznie rodzaje, które mają dodane figurki** (bez stałych propozycji), a gdy nie ma żadnego, mówi „Na razie nic. Wpisz nazwę i naciśnij Enter.”. U góry listy jest pole „Wpisz, aby filtrować lub dodać”: **wpisanie zawęża listę**, a nazwa spoza listy dodaje się klawiszem Enter lub wierszem „Dodaj „…””. Zamknięta lista pokazuje wybór albo „Dowolny” (wyszukiwarka) lub „Brak” (formularze). Wartością pola nadal jest tekst po przecinku („red, gold”). Lista działa z klawiatury (Tab, spacja, Esc zamyka samą listę i oddaje fokus nagłówkowi).
 
+- Karty niepasujące do filtra znikają płynnie, pasujące wracają. Nowo dodana figurka niepasująca do aktualnego filtra jest ukryta, a licznik to odzwierciedla.
+- Wyszukiwanie działa **bez logowania** i nie wymaga przeładowania strony.
+
+### FR-3. Podgląd pełnoekranowy
+- Kliknięcie zdjęcia karty (albo Enter/spacja po wybraniu go klawiaturą) otwiera **podgląd na cały ekran**: duże zdjęcie i obok panel z danymi: wysokość (liczba „narasta” od zera), kolor (z **kolorową próbką** dla każdego koloru: poprawny kolor CSS, np. „blue”, albo polska nazwa w dowolnej odmianie, np. „czerwony”, „złota”), materiał, rodzaj (tylko jeśli ustawiony), pozycja „3 / 7”.
+- Zdjęcie „wylatuje” z karty na ekran, a przy zamknięciu wraca na swoją kartę.
+- **Zamykanie:** przycisk „×”, klawisz Esc, kliknięcie w tło. Zamknięcie nie może zależeć od zakończenia animacji.
+- **Przechodzenie między figurkami:** strzałki po bokach, Shift+← / Shift+→ oraz PageUp/PageDown. Przechodzi się **tylko po figurkach pasujących do aktualnego filtra**, z zawijaniem (po ostatniej pierwsza). Przy jednej figurce strzałek nie ma.
+- Podczas podglądu strona pod spodem się nie przewija. Po zamknięciu przewijanie wraca.
+- Na telefonie panel z danymi jest pod zdjęciem w jednym rzędzie (wysokość, kolor, materiał, rodzaj).
+
+### FR-4. Wiele zdjęć i obracanie w podglądzie (talerz obrotowy)
+- Figurka ma **od 1 do 12 zdjęć**, uporządkowanych w **kolejności dodania**, która jest kolejnością obrotu (od frontu dookoła). Pierwsze zdjęcie to okładka. **Zdjęcia nie mają opisów**, liczy się tylko kolejność.
+- **Obracanie przeciąganiem w poziomie (tylko w podglądzie):** przeciągnięcie przez szerokość zdjęcia = jeden pełny obrót przez wszystkie zdjęcia. Przeciągnięcie w lewo pokazuje następne zdjęcie, w prawo poprzednie, z zawijaniem. Ruch mniejszy niż ok. 6 px to zwykłe kliknięcie. Na ekranach dotykowych poziome przeciąganie obraca, a pionowe przewija stronę. *(Kliknięcie kończące przeciąganie nie zamyka podglądu.)*
+- **Na karcie w galerii zdjęć nie da się obracać** (zmiana właściciela, 2026-12-23): karta zawsze pokazuje okładkę, a przeciąganie i klawisze ← → nic na niej nie robią. Odznaka w rogu „⟲ 4” (liczba zdjęć) jest widoczna tylko przy więcej niż jednym zdjęciu. Obracanie jest dostępne wyłącznie w podglądzie.
+- **W podglądzie:** obracanie przeciąganiem, przyciskami „↺” i „↻”, **kropkami** (jedna na zdjęcie, klik = to zdjęcie, aktywna wyróżniona), przyciskiem **autoobrotu** (play/pauza, ok. 0,7 s na zdjęcie, zatrzymuje się po ręcznym obrocie i przy zamknięciu/zmianie figurki), napis „Widok 2 / 4”. Klawisze ← → obracają; przy figurce z jednym zdjęciem ← → przechodzą między figurkami.
+- **Ciągłość:** podgląd zawsze startuje od okładki (także po przejściu do innej figurki). Karta nie zmienia zdjęcia po zamknięciu podglądu: zdjęcie wraca na kartę jako okładka.
+- Wszystkie zdjęcia figurki ładują się z wyprzedzeniem przy pierwszej interakcji, żeby obrót w podglądzie nie migotał (ładowanie rusza po najechaniu na kartę, jej wybraniu klawiaturą lub otwarciu podglądu).
+
+### FR-5. Logowanie i wylogowanie
+- Gość widzi przycisk „Zaloguj się” w nagłówku. *(Podpowiedź „Każdy może przeglądać i wyszukiwać…” oraz podtytuł strony usunął właściciel, 2026-12-24.)*
+- Okno logowania: nazwa użytkownika i hasło, „Zaloguj się”/„Anuluj”. Komunikaty błędów: „Błędna nazwa użytkownika lub hasło.” (zarówno dla złego hasła, jak i nieznanego użytkownika), „Zbyt wiele prób. Spróbuj ponownie za kilka minut.” przy ograniczeniu prób, ogólny komunikat przy innych błędach.
+- Po zalogowaniu: napis „Zalogowano jako <login>”, przycisk „Wyloguj się”, **pojawiają się** panel dodawania oraz przyciski „Edytuj” i „Usuń” na kartach. Dla gościa tych elementów **nie ma** (to tylko wygoda; serwer i tak odmawia, sekcja 6).
+- **Wygaśnięcie sesji:** gdy żądanie zmiany zostanie odrzucone z powodu braku sesji, strona wraca do widoku gościa i otwiera okno logowania z komunikatem „Twoja sesja wygasła. Zaloguj się ponownie.”
+- Sesja wygasa po **30 minutach nieaktywności** i kończy się po wylogowaniu.
+
+### FR-6. Dodawanie figurki (zalogowany)
 - Formularz „Dodaj anioła”: pole **zdjęć** (można wybrać **kilka plików naraz**, do 12, w kolejności obrotu; podpowiedź „Do 12. Wybierz je w kolejności obrotu: przód, bok, tył, drugi bok… Pierwsze jest okładką.”), **wysokość (cm)**, **kolor**, **materiał** i **rodzaj** (opcjonalny) jako listy z polami wyboru i własnymi nazwami (podpowiedzi „Zaznacz kolory albo wpisz własny i naciśnij Enter.”, „Zaznacz materiały albo wpisz własny i naciśnij Enter.”, „Opcjonalnie. Zaznacz rodzaje albo wpisz własny i naciśnij Enter.”), przycisk „Dodaj”.
 - Walidacja i reguły danych: sekcja 5. Wybranie więcej niż 12 plików: komunikat „Wybierz najwyżej 12 zdjęć.”.
 - Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei. Jeśli któreś kolejne zdjęcie się nie powiedzie, figurka zostaje i pokazany jest komunikat „Anioł został dodany, ale zdjęcie N nie powiodło się: …”.
@@ -104,11 +131,11 @@ Motyw **ciemny, „niebiański”**: granatowo-fioletowe tło, złote akcenty, s
 - **Ograniczenie animacji:** przy ustawieniu systemowym „reduce motion” wszystkie animacje i tło na żywo są wyłączone, a funkcje działają tak samo.
 
 ## 8. Układ strony (kolejność od góry)
-1. Nagłówek: pasek logowania w prawym górnym rogu (na telefonie nad tytułem), tytuł, podtytuł „Mała kolekcja niebiańskich figurek. Dodaj własne, opisz je, zmień zdanie.”, dla gościa podpowiedź o logowaniu.
+1. Nagłówek: pasek logowania w prawym górnym rogu (na telefonie nad tytułem) i tytuł. Podtytuł i podpowiedź o logowaniu dla gościa usunął właściciel (2026-12-24).
 2. Panel „Dodaj anioła” (**tylko zalogowany**).
 3. Panel „Znajdź anioły” (wszyscy) z licznikiem.
 4. Siatka kart; komunikaty „pusta galeria” i „brak wyników”.
-5. Stopka „Galeria testowa · ai-sandbox” (do zmiany przez właściciela).
+5. Stopka: pusta, tekst usunął właściciel (2026-12-24).
    Okna: „Edytuj właściwości”, podgląd pełnoekranowy, „Zaloguj się”.
 
 ## 9. Operacje i konfiguracja
@@ -140,7 +167,7 @@ Rejestracja i zarządzanie użytkownikami z poziomu strony; role i uprawnienia p
 
 ## 13. Scenariusz akceptacyjny (wykonaj i zdaj raport)
 Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem danych** (nigdy na cudzych danych). Skonfiguruj jedno konto testowe.
-1. Wejście na `/angels` jako gość: widać 6 figurek startowych z wysokością, kolorem i materiałem; **brak** panelu dodawania i przycisków Edit/Delete; widać „Zaloguj się” i podpowiedź.
+1. Wejście na `/angels` jako gość: widać 6 figurek startowych z wysokością, kolorem i materiałem; **brak** panelu dodawania i przycisków Edit/Delete; widać „Zaloguj się”.
 2. Wyszukiwanie jako gość: materiał „wood” → 1 wynik; kolor „BLUE” → 1; wysokość od 170 do 180 → 3; od 180 do 170 → 0 z informacją; „Wyczyść” → 6. Granice włączające (170 i 180 pasują).
 3. Próba zmiany jako gość (bezpośrednie żądanie DELETE/POST/PUT) → odmowa 401 bez zmiany danych.
 4. Zły login → „Błędna nazwa użytkownika lub hasło.” Pięć błędnych prób → szósta, nawet z dobrym hasłem → komunikat o zbyt wielu próbach.
@@ -234,6 +261,8 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 14. **Kolor wybierany z listy z polami wyboru i własnymi nazwami** (decyzja właściciela, 2026-12-24): własny komponent na elemencie `<details>` (`public/js/picker.js`), w dodawaniu, edycji i wyszukiwarce. Wartość nadal jest jednym tekstem po przecinku, więc samo to nie zmieniało serwera ani bazy.
 15. **Materiał i rodzaj działają jak kolor** (decyzja właściciela, 2026-12-24): te same listy z polami wyboru, polem filtra i własnymi nazwami we wszystkich trzech miejscach. Konsekwencje: (a) **rodzaj jest teraz opcjonalnym tekstem do 50 znaków** (API: pole `kind`, wcześniej tablica `kinds` ze stałymi kodami), więc rodzaje wpisuje się samodzielnie. Listy pokazują wyłącznie rodzaje, które mają dodane figurki, bez stałych propozycji (decyzja właściciela, 2026-12-24); (b) w wyszukiwarce kilka zaznaczonych rodzajów oznacza teraz „wszystkie” (wcześniej „dowolny z nich”), czyli tak samo jak dla kolorów i materiałów, co usuwa dawną niespójność; (c) stara baza jest przy starcie przekształcana: kolumna `kinds` z kodami (`hanging,magnet`) staje się tekstem `kind` („Hanging, Magnet”), a baza sprzed rodzaju dostaje pustą kolumnę (obie ścieżki testowane); (d) poprawiono błąd dostępności: zaznaczenie pola przebudowywało listę i gubiło fokus klawiatury.
 16. **Cały interfejs po polsku** (decyzja właściciela, 2026-12-24; wcześniej, zgodnie z pierwotnym PRD, angielski): strona (`lang="pl"`, tytuł „Galeria aniołów”), wszystkie napisy, komunikaty błędów, etykiety dla czytników ekranu i teksty w sekcji 11. Przy okazji zastąpiono elementy, których język ustawia przeglądarka, bo inaczej strona byłaby po polsku tylko w polskiej przeglądarce: (a) przycisk wyboru plików „Wybierz pliki” z napisem „Nie wybrano plików” / nazwą pliku / „Wybrano plików: N” (prawdziwe pole `<input type="file">` zostaje, tylko niewidoczne); (b) komunikaty walidacji formularzy („Uzupełnij to pole.”, „Wybierz plik.”, „Wartość musi wynosić co najmniej 1.”, „Wpisz poprawną liczbę całkowitą.”); (c) potwierdzenie kasowania jako własne okno z przyciskami „Anuluj” (domyślnie z fokusem) i „Usuń” zamiast `window.confirm`. Liczebniki bez odmiany: „Pominięte zdjęcia: N. Limit to 12.”, „Wybrano plików: N”, bo odmiana (1 zdjęcie, 2 zdjęcia, 5 zdjęć) wymagałaby osobnych form. Tytuł zawija się między słowami, a nie w środku („Galeria / aniołów” na telefonie). Logi serwera dla operatora i testy pozostają po angielsku/polsku jak dotąd.
+17. **Próbki koloru także dla polskich nazw** (decyzja właściciela, 2026-12-24): oprócz kolorów CSS (angielskie nazwy, #hex, rgb()) rozpoznawane są polskie nazwy w każdej odmianie (czerwony, czerwona, czerwonego…), bez polskich liter (zolty, rozowy), rzeczowniki (złoto, srebro, zieleń), odcienie „ciemno…/jasno…” (ciemnozielony, ciemny zielony, jasna niebieska) i złożenia dwubarwne („biało-czerwony” daje próbkę dwukolorową). Kolory pochodzą ze słownika w kodzie (`public/js/colors.js`), więc nic z tekstu użytkownika nie trafia do stylu. Nierozpoznana nazwa dalej nie dostaje próbki.
+18. **Nagłówek i stopka uproszczone przez właściciela** (2026-12-24): z nagłówka usunięto podtytuł i podpowiedź o logowaniu, ze stopki tekst. Kod nie odwołuje się już do usuniętych elementów.
 
 ### 16.4 Pomiary (sekcja 3, punkt 17 scenariusza)
 Środowisko: Node 25.4, macOS arm64, host bez limitu pamięci (`npm run measure`).

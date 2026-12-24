@@ -89,7 +89,6 @@ function renderAuth() {
       : h('button', { type: 'button', class: 'btn btn-small', onclick: () => loginDialog.open() }, 'Zaloguj się'),
   );
   $('#add-panel').hidden = !state.user;
-  $('#login-hint').hidden = !!state.user;
   gallery.refreshActions();
   refreshView();
 }

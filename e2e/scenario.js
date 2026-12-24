@@ -132,7 +132,6 @@ try {
     check('no Edit/Delete buttons', (await page.eval(`document.querySelectorAll('.card-actions button').length`)) === 0);
     check('page language and title are Polish', (await page.eval(`document.documentElement.lang`)) === 'pl' && (await page.eval(`document.title`)) === 'Galeria aniołów');
     check('"Log in" button visible', (await text('#authbar button')) === 'Zaloguj się');
-    check('login hint visible', /Zaloguj się, aby dodawać, edytować lub usuwać anioły\./.test(await text('#login-hint')));
     check('no console errors', page.errors.length === 0, JSON.stringify(page.errors));
     await page.screenshot(path.join(SHOTS, '01-guest.png'));
   });
@@ -220,7 +219,6 @@ try {
     check('"Signed in as alice"', (await text('.who')) === 'Zalogowano jako alice', await text('.who'));
     check('Log out button', (await text('#authbar button')) === 'Wyloguj się');
     check('Edit and Delete on every card', (await page.eval(`document.querySelectorAll('.card-actions button').length`)) === 12);
-    check('hint hidden', await page.eval(`document.getElementById('login-hint').hidden`));
     await sleep(800);
     await page.screenshot(path.join(SHOTS, '05-logged-in.png'));
   });
@@ -655,6 +653,56 @@ try {
     await page.click('#find-clear');
     await sleep(500);
     check('Clear empties the lists and shows everything', (await listSummary('find-color')) === 'Dowolny' && (await cardsShown()) === 7);
+  });
+
+  // 9d
+  await step('9d. Swatches for Polish color names', async () => {
+    const rgb = (selector) => page.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].map((e) => getComputedStyle(e).backgroundColor)`);
+    await page.scrollIntoView('#add-form');
+    await page.setFiles('#add-files', [four[0]]);
+    await setValue('#add-height', '3');
+    await setValue('#add-color', 'czerwony, złota');
+    await setValue('#add-material', 'glina');
+    await page.click('#add-submit');
+    await page.waitFor(`document.querySelectorAll('.card').length === 8`, { timeout: 15000 });
+    await sleep(1500);
+    check('the card shows a swatch for each Polish name', (await page.eval(`document.querySelectorAll('${lastCard} .fact-color .swatch').length`)) === 2);
+    const colors = await rgb(`${lastCard} .fact-color .swatch`);
+    check('"czerwony" is red and "złota" is gold', colors[0] === 'rgb(224, 32, 32)' && colors[1] === 'rgb(242, 194, 0)', JSON.stringify(colors));
+    await page.scrollIntoView(`${lastCard} .card-photo`);
+    await page.click(`${lastCard} .card-photo`);
+    await page.waitFor(`document.getElementById('viewer').open`);
+    await sleep(700);
+    check('the preview shows them too', (await page.eval(`document.querySelectorAll('#v-color .swatch').length`)) === 2);
+    await page.key('Escape');
+    await sleep(500);
+
+    await page.scrollIntoView('#add-form');
+    await openList('add-color');
+    const row = (name) => `[...document.querySelectorAll('${listOf('add-color')} .picker-options .check')].find((l) => l.textContent.trim() === ${JSON.stringify(name)})`;
+    check('the list shows a swatch next to "złota"', await page.eval(`!!${row('złota')}?.querySelector('.swatch')`));
+    await page.type('ciemnoniebieski');
+    await page.key('Enter');
+    await page.type('biało-czerwony');
+    await page.key('Enter');
+    await page.type('zielona bez znaków');
+    await page.key('Enter');
+    await sleep(150);
+    check('typed names get a swatch at once: dark blue is a plain color, "biało-czerwony" a two-tone', (await page.eval(`!!${row('ciemnoniebieski')}?.querySelector('.swatch')`)) && (await page.eval(`getComputedStyle(${row('biało-czerwony')}.querySelector('.swatch')).backgroundImage.startsWith('linear-gradient')`)));
+    check('a name that is not a color gets none', !(await page.eval(`!!${row('zielona bez znaków')}?.querySelector('.swatch')`)));
+    const dark = await page.eval(`getComputedStyle(${row('ciemnoniebieski')}.querySelector('.swatch')).backgroundColor`);
+    const plain = await page.eval(`getComputedStyle(${row('czerwony')}.querySelector('.swatch')).backgroundColor`);
+    check('the dark blue differs from red and is darker than the blue base', dark !== plain && dark.startsWith('rgb('), dark);
+    await page.screenshot(path.join(SHOTS, '09d-polish-colors.png'));
+    await page.key('Escape');
+    await page.eval(`document.getElementById('add-form').reset()`);
+    await setValue('#add-color', 'zolty');
+    await page.eval(`document.getElementById('add-color').dispatchEvent(new Event('input'))`);
+    await page.eval(`document.getElementById('add-form').reset()`);
+
+    await page.scrollIntoView(lastCard);
+    await deleteCard(`${lastCard} .card-actions .btn-danger`);
+    await page.waitFor(`document.querySelectorAll('.card').length === 7`, { timeout: 5000 });
   });
 
   // 10

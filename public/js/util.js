@@ -1,5 +1,6 @@
 // Small DOM helpers. All user-provided text goes in as text nodes, never as HTML.
 
+import { resolveColor } from './colors.js';
 import { splitList } from './filter.js';
 
 const ATTRIBUTE_KEYS = new Set(['role', 'list', 'for']);
@@ -34,19 +35,13 @@ export function replaceChildren(el, ...children) {
 
 export const wrap = (index, count) => ((index % count) + count) % count;
 
-// A colour swatch is shown only for values the browser accepts as a plain CSS colour.
-export function isCssColor(value) {
-  if (typeof value !== 'string') return false;
-  const text = value.trim();
-  if (!text || /^(inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test(text)) return false;
-  if (/[;{}]|var\(|env\(|attr\(|url\(/i.test(text)) return false;
-  return typeof CSS !== 'undefined' && CSS.supports('color', text);
-}
-
+// A swatch is painted for names we can resolve: CSS colors (English names, hex, rgb()) and
+// Polish names such as "czerwony" or "ciemnozielona". Anything else gets no swatch.
 export function swatch(color) {
-  if (!isCssColor(color)) return null;
+  const value = resolveColor(color);
+  if (!value) return null;
   const el = h('span', { class: 'swatch', 'aria-hidden': 'true' });
-  el.style.background = color.trim();
+  el.style.background = value;
   return el;
 }
 
