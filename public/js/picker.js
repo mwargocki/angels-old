@@ -23,7 +23,7 @@ export function createPicker(input, { labelId, empty, noun = 'value' }) {
   const filter = h('input', {
     type: 'text',
     class: 'picker-filter',
-    placeholder: 'Wpisz, aby filtrować lub dodać',
+    placeholder: 'Filtruj lub dodaj',
     autocomplete: 'off',
     'aria-label': `Filtruj lub dodaj (${noun})`,
   });
