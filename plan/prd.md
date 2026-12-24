@@ -39,7 +39,7 @@ Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurk
 - Dane ładują się po wejściu na stronę. Karty pojawiają się z animacją (sekcja 7).
 
 ### FR-2. Wyszukiwanie (dla wszystkich)
-Panel „Znajdź anioły” z polami: **materiał**, **kolor**, **wysokość od (cm)**, **wysokość do (cm)**, przycisk „Wyczyść”.
+Panel „Znajdź anioły” z polami w kolejności: **wysokość od (cm)**, **wysokość do (cm)**, **kolor**, **materiał**, **rodzaj**, przycisk „Wyczyść”. Ta sama kolejność (wysokość, kolor, materiał, rodzaj) obowiązuje w formularzach dodawania i edycji (decyzja właściciela, 2026-12-24).
 - Materiał i kolor: dopasowanie po **fragmencie tekstu, bez rozróżniania wielkości liter** („wood” znajdzie „Wooden”, „WOOD” i „oak wood”). **Wyszukiwanie po kilku wartościach (kolory, materiały, rodzaje):** figurka musi mieć **wszystkie** wybrane wartości (w dowolnej kolejności, wielkość liter bez znaczenia, pusta wartość nic nie dodaje). Obsługa polskich znaków (małe/duże litery).
 - Wysokość: **zakres włączający** (10–15 obejmuje 10 i 15). Puste pole znaczy „bez ograniczenia”. Wolno podać tylko „od” albo tylko „do”.
 - Kryteria łączą się spójnikiem „i” (wszystkie muszą pasować).
