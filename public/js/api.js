@@ -1,11 +1,11 @@
 import { state } from './state.js';
 
 const KNOWN_MESSAGES = {
-  unsupported_type: 'Unsupported image type. Use PNG, JPEG, GIF, WebP or SVG.',
-  photo_limit: 'An angel can have at most 12 photos.',
-  last_photo: 'An angel keeps at least one photo.',
-  invalid_credentials: 'Wrong username or password.',
-  rate_limited: 'Too many attempts. Try again in a few minutes.',
+  unsupported_type: 'Nieobsługiwany typ obrazu. Użyj PNG, JPEG, GIF, WebP lub SVG.',
+  photo_limit: 'Anioł może mieć najwyżej 12 zdjęć.',
+  last_photo: 'Anioł musi mieć co najmniej jedno zdjęcie.',
+  invalid_credentials: 'Błędna nazwa użytkownika lub hasło.',
+  rate_limited: 'Zbyt wiele prób. Spróbuj ponownie za kilka minut.',
 };
 
 export class ApiError extends Error {
@@ -20,9 +20,9 @@ export class ApiError extends Error {
 export function messageFor(err) {
   if (err instanceof ApiError) {
     if (err.code && KNOWN_MESSAGES[err.code]) return KNOWN_MESSAGES[err.code];
-    return `Something went wrong (HTTP ${err.status}). Check the values and try again.`;
+    return `Coś poszło nie tak (HTTP ${err.status}). Sprawdź wartości i spróbuj ponownie.`;
   }
-  return 'Something went wrong (network error). Check the values and try again.';
+  return 'Coś poszło nie tak (błąd sieci). Sprawdź wartości i spróbuj ponownie.';
 }
 
 export const hooks = { onSessionLost: null };

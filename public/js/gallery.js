@@ -53,7 +53,7 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
     const colorEl = h('dd', { class: 'fact-color' });
     const materialEl = h('dd', { class: 'fact-material' });
     const kindEl = h('dd', { class: 'fact-kind' });
-    const kindRow = h('div', { class: 'kind-row' }, h('dt', {}, 'Kind'), kindEl);
+    const kindRow = h('div', { class: 'kind-row' }, h('dt', {}, 'Rodzaj'), kindEl);
     const actions = h('div', { class: 'card-actions' });
     const inner = h(
       'div',
@@ -62,9 +62,9 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
       h(
         'dl',
         { class: 'facts' },
-        h('div', {}, h('dt', {}, 'Height'), heightEl),
-        h('div', {}, h('dt', {}, 'Color'), colorEl),
-        h('div', {}, h('dt', {}, 'Material'), materialEl),
+        h('div', {}, h('dt', {}, 'Wysokość'), heightEl),
+        h('div', {}, h('dt', {}, 'Kolor'), colorEl),
+        h('div', {}, h('dt', {}, 'Materiał'), materialEl),
         kindRow,
       ),
       actions,
@@ -114,7 +114,7 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
     const count = angel.images.length;
     const src = imageUrl(angel.id, angel.images[0].id);
     if (entry.img.getAttribute('src') !== src) entry.img.src = src;
-    entry.img.alt = 'Angel figurine, cover photo';
+    entry.img.alt = 'Figurka anioła, zdjęcie okładkowe';
     entry.badge.hidden = count < 2;
     entry.badge.textContent = `⟲ ${count}`;
   }
@@ -126,18 +126,18 @@ export function createGallery({ root, onOpen, onEdit, onDelete }) {
     entry.materialEl.textContent = angel.material;
     entry.kindEl.textContent = angel.kind;
     entry.kindRow.hidden = !angel.kind;
-    entry.photo.setAttribute('aria-label', `Open angel photo: ${angel.height} cm, ${angel.color}, ${angel.material}`);
+    entry.photo.setAttribute('aria-label', `Otwórz zdjęcie anioła: ${angel.height} cm, ${angel.color}, ${angel.material}`);
   }
 
   function paintActions(entry) {
     const { angel } = entry;
-    const label = `${angel.height} cm ${angel.color} ${angel.material} angel`;
+    const label = `${angel.height} cm, ${angel.color}, ${angel.material}`;
     replaceChildren(
       entry.actions,
       state.user
         ? [
-            h('button', { type: 'button', class: 'btn btn-small', 'aria-label': `Edit ${label}`, onclick: () => onEdit(entry.angel) }, 'Edit'),
-            h('button', { type: 'button', class: 'btn btn-small btn-danger', 'aria-label': `Delete ${label}`, onclick: () => onDelete(entry.angel) }, 'Delete'),
+            h('button', { type: 'button', class: 'btn btn-small', 'aria-label': `Edytuj anioła: ${label}`, onclick: () => onEdit(entry.angel) }, 'Edytuj'),
+            h('button', { type: 'button', class: 'btn btn-small btn-danger', 'aria-label': `Usuń anioła: ${label}`, onclick: () => onDelete(entry.angel) }, 'Usuń'),
           ]
         : [],
     );

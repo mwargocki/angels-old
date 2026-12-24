@@ -27,7 +27,7 @@ Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurk
 - **Zasoby przy zdjęciach:** zdjęcia mogą być duże. Wymagane: długie cache'owanie niezmiennych zdjęć w przeglądarce, **zmniejszanie zdjęć przed wysłaniem lub po stronie serwera** (cel: dłuższa krawędź ok. 1600 px) oraz niewczytywanie całych plików do pamięci tam, gdzie można je strumieniować. Miniatury kart są mile widziane.
   **Status:** długi cache i strumieniowanie są zrobione. **Zmniejszanie zdjęć i miniatury są odroczone decyzją właściciela** (sekcja 16.3), więc ta część wymagania jest na razie niespełniona.
 - **Dostępność i urządzenia:** pełna obsługa klawiaturą, etykiety dla czytników ekranu, układ działa od telefonu (ok. 360 px) po duży ekran, szanuje ustawienie systemowe „ogranicz animacje”.
-- **Język interfejsu:** angielski (teksty z sekcji 11). Dane użytkownika mogą być w dowolnym języku (polskie znaki, emoji).
+- **Język interfejsu:** polski (teksty z sekcji 11; pierwotnie angielski, zmiana właściciela 2026-12-24). Dane użytkownika mogą być w dowolnym języku (polskie znaki, emoji). Elementy, których teksty ustawia przeglądarka (przycisk wyboru plików, dymki walidacji, okno potwierdzenia), mają własne polskie odpowiedniki, żeby język nie zależał od ustawień przeglądarki.
 - **Jakość:** automatyczne testy zachowań, lint/format, CI uruchamiające je. Definicja ukończenia w sekcji 14.4.
 
 ## 4. Wymagania funkcjonalne
@@ -35,35 +35,35 @@ Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurk
 ### FR-1. Przeglądanie galerii
 - Strona galerii jest pod adresem **`/`** i jest publiczna.
 - Karty figurek w siatce (rozmiar kart dopasowuje się do szerokości okna). Każda karta: **okładka (pierwsze zdjęcie)**, **wysokość** (np. „180 cm”), **kolor** (przy kilku kolorach każdy z własną próbką), **materiał** i **rodzaj** (tylko jeśli ustawiony).
-- Gdy nie ma żadnych figurek: komunikat „The gallery is empty. Add the first angel above.” (dla gościa wystarczy neutralny komunikat bez „above”).
+- Gdy nie ma żadnych figurek: komunikat „Galeria jest pusta. Dodaj pierwszego anioła powyżej.” (dla gościa wystarczy neutralny komunikat bez „above”).
 - Dane ładują się po wejściu na stronę. Karty pojawiają się z animacją (sekcja 7).
 
 ### FR-2. Wyszukiwanie (dla wszystkich)
-Panel „Find angels” z polami: **materiał**, **kolor**, **wysokość od (cm)**, **wysokość do (cm)**, przycisk „Clear”.
+Panel „Znajdź anioły” z polami: **materiał**, **kolor**, **wysokość od (cm)**, **wysokość do (cm)**, przycisk „Wyczyść”.
 - Materiał i kolor: dopasowanie po **fragmencie tekstu, bez rozróżniania wielkości liter** („wood” znajdzie „Wooden”, „WOOD” i „oak wood”). **Wyszukiwanie po kilku wartościach (kolory, materiały, rodzaje):** figurka musi mieć **wszystkie** wybrane wartości (w dowolnej kolejności, wielkość liter bez znaczenia, pusta wartość nic nie dodaje). Obsługa polskich znaków (małe/duże litery).
 - Wysokość: **zakres włączający** (10–15 obejmuje 10 i 15). Puste pole znaczy „bez ograniczenia”. Wolno podać tylko „od” albo tylko „do”.
 - Kryteria łączą się spójnikiem „i” (wszystkie muszą pasować).
 - **Wynik zmienia się na żywo** w trakcie pisania (bez przycisku „Szukaj”).
-- Pokazuj licznik „Showing X of Y”. Gdy „od” jest większe niż „do”, pokaż to w liczniku i pokaż zero wyników. Gdy nic nie pasuje: „No angel matches these filters.” z przyciskiem „Clear filters”.
-- **Kolor, materiał i rodzaj wybiera się z listy rozwijanej z polami wyboru** (taka sama w wyszukiwarce, w formularzu dodawania i w oknie edycji). Lista zawiera wartości, które już są w galerii (każda raz, posortowane, kolory z próbką). Lista rodzajów pokazuje **wyłącznie rodzaje, które mają dodane figurki** (bez stałych propozycji), a gdy nie ma żadnego, mówi „Nothing yet. Type a name and press Enter.”. U góry listy jest pole „Type to filter or add”: **wpisanie zawęża listę**, a nazwa spoza listy dodaje się klawiszem Enter lub wierszem „Add „…””. Zamknięta lista pokazuje wybór albo „Any” (wyszukiwarka) lub „None” (formularze). Wartością pola nadal jest tekst po przecinku („red, gold”). Lista działa z klawiatury (Tab, spacja, Esc zamyka samą listę i oddaje fokus nagłówkowi).
+- Pokazuj licznik „Wyświetlono X z Y”. Gdy „od” jest większe niż „do”, pokaż to w liczniku i pokaż zero wyników. Gdy nic nie pasuje: „Żaden anioł nie pasuje do tych filtrów.” z przyciskiem „Wyczyść filtry”.
+- **Kolor, materiał i rodzaj wybiera się z listy rozwijanej z polami wyboru** (taka sama w wyszukiwarce, w formularzu dodawania i w oknie edycji). Lista zawiera wartości, które już są w galerii (każda raz, posortowane, kolory z próbką). Lista rodzajów pokazuje **wyłącznie rodzaje, które mają dodane figurki** (bez stałych propozycji), a gdy nie ma żadnego, mówi „Na razie nic. Wpisz nazwę i naciśnij Enter.”. U góry listy jest pole „Wpisz, aby filtrować lub dodać”: **wpisanie zawęża listę**, a nazwa spoza listy dodaje się klawiszem Enter lub wierszem „Dodaj „…””. Zamknięta lista pokazuje wybór albo „Dowolny” (wyszukiwarka) lub „Brak” (formularze). Wartością pola nadal jest tekst po przecinku („red, gold”). Lista działa z klawiatury (Tab, spacja, Esc zamyka samą listę i oddaje fokus nagłówkowi).
 
-- Formularz „Add an angel”: pole **zdjęć** (można wybrać **kilka plików naraz**, do 12, w kolejności obrotu; podpowiedź „Up to 12. Pick them in turntable order: front, side, back, other side… The first is the cover.”), **wysokość (cm)**, **kolor**, **materiał** i **rodzaj** (opcjonalny) jako listy z polami wyboru i własnymi nazwami (podpowiedzi „Tick colors, or type your own and press Enter.”, „Tick materials, or type your own and press Enter.”, „Optional. Tick kinds, or type your own and press Enter.”), przycisk „Add”.
-- Walidacja i reguły danych: sekcja 5. Wybranie więcej niż 12 plików: komunikat „Pick at most 12 photos.”.
-- Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei. Jeśli któreś kolejne zdjęcie się nie powiedzie, figurka zostaje i pokazany jest komunikat „The angel was added, but photo N failed: …”.
+- Formularz „Dodaj anioła”: pole **zdjęć** (można wybrać **kilka plików naraz**, do 12, w kolejności obrotu; podpowiedź „Do 12. Wybierz je w kolejności obrotu: przód, bok, tył, drugi bok… Pierwsze jest okładką.”), **wysokość (cm)**, **kolor**, **materiał** i **rodzaj** (opcjonalny) jako listy z polami wyboru i własnymi nazwami (podpowiedzi „Zaznacz kolory albo wpisz własny i naciśnij Enter.”, „Zaznacz materiały albo wpisz własny i naciśnij Enter.”, „Opcjonalnie. Zaznacz rodzaje albo wpisz własny i naciśnij Enter.”), przycisk „Dodaj”.
+- Walidacja i reguły danych: sekcja 5. Wybranie więcej niż 12 plików: komunikat „Wybierz najwyżej 12 zdjęć.”.
+- Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei. Jeśli któreś kolejne zdjęcie się nie powiedzie, figurka zostaje i pokazany jest komunikat „Anioł został dodany, ale zdjęcie N nie powiodło się: …”.
 - Po dodaniu: formularz się czyści, nowa karta **„zlatuje z nieba”** z rozbłyskiem i iskrzeniem, strona przewija się do niej.
 
 ### FR-7. Edycja właściwości (zalogowany)
-- Przycisk „Edit” na karcie otwiera okno „Edit properties” z wysokością, kolorem, materiałem i rodzajem. „Save”/„Cancel”.
+- Przycisk „Edytuj” na karcie otwiera okno „Edytuj właściwości” z wysokością, kolorem, materiałem i rodzajem. „Zapisz”/„Anuluj”.
 - Po zapisie karta pulsuje, wartość wysokości „przeskakuje” na nową, krótkie iskrzenie. Figurka, która przestała pasować do filtra, płynnie znika.
 
 ### FR-8. Zarządzanie zdjęciami figurki (zalogowany)
-- W oknie edycji sekcja „Photos” z licznikiem „4 / 12”: **miniatury z numerami**, przy każdej przycisk „×” (usuń), pole „Add photos” (wiele plików naraz). Zmiany działają **od razu** (bez „Save”).
-- **Nie można usunąć ostatniego zdjęcia** (przycisku „×” wtedy nie ma). Nie można przekroczyć 12 zdjęć (pole wyłączone; nadmiar wybrany z dysku jest pominięty z informacją „N photo(s) skipped: the limit is 12.”).
+- W oknie edycji sekcja „Zdjęcia” z licznikiem „4 / 12”: **miniatury z numerami**, przy każdej przycisk „×” (usuń), pole „Dodaj zdjęcia” (wiele plików naraz). Zmiany działają **od razu** (bez „Zapisz”).
+- **Nie można usunąć ostatniego zdjęcia** (przycisku „×” wtedy nie ma). Nie można przekroczyć 12 zdjęć (pole wyłączone; nadmiar wybrany z dysku jest pominięty z informacją „Pominięte zdjęcia: N. Limit to 12.”).
 - Dodane zdjęcia trafiają **na koniec** kolejności. Zmiana kolejności nie jest wymagana (sekcja 12).
-- Postęp: „Uploading 2 / 5…”.
+- Postęp: „Wysyłanie 2 / 5…”.
 
 ### FR-9. Kasowanie figurki (zalogowany)
-- Przycisk „Delete” → potwierdzenie „Delete this angel? All of its photos will be removed as well.” → karta „ulatuje” z iskrami, figurka i wszystkie jej pliki są usunięte.
+- Przycisk „Usuń” → potwierdzenie „Usunąć tego anioła? Wszystkie jego zdjęcia również zostaną usunięte.” → karta „ulatuje” z iskrami, figurka i wszystkie jej pliki są usunięte.
 
 ### FR-10. Trwałość i dane startowe
 - Wszystko, co dodane lub zmienione, przeżywa restart (sekcja 3).
@@ -97,19 +97,19 @@ Panel „Find angels” z polami: **materiał**, **kolor**, **wysokość od (cm)
 ## 7. Wygląd i animacje (efekt „wow”)
 Motyw **ciemny, „niebiański”**: granatowo-fioletowe tło, złote akcenty, szeryfowa czcionka systemowa, szklane panele (rozmycie tła), zaokrąglone karty. Wszystko bez zewnętrznych zasobów.
 - **Tło na żywo:** migoczące gwiazdy (lekko przesuwają się za kursorem), powoli spadające białe pióra, od czasu do czasu przelatująca spadająca gwiazda, rozmyte kolorowe „zorze” dryfujące w tle, miękka złota poświata podążająca za kursorem (tylko na urządzeniach z myszą).
-- **Tytuł „Angel Gallery”:** litery wjeżdżają po kolei, potem przebiega przez nie fala złotego blasku; obracające się ozdobne gwiazdki po bokach.
+- **Tytuł „Galeria aniołów”:** litery wjeżdżają po kolei, potem przebiega przez nie fala złotego blasku; obracające się ozdobne gwiazdki po bokach.
 - **Karty:** wznoszą się z rozmyciem w miarę przewijania (po kolei); zdjęcia delikatnie „lewitują”; **po najechaniu** karta unosi się i przechyla w 3D w stronę kursora, po zdjęciu przesuwa się odblask, wokół krąży złota obwódka; wysokość „narasta” od zera.
 - **Zdarzenia:** dodanie („zlatuje z nieba” + iskrzenie), edycja (pulsowanie + iskry), kasowanie („ulatuje” + iskry), filtr (płynne znikanie i powrót), podgląd (lot zdjęcia z karty i z powrotem, wjazd panelu z danymi), okna (wejście ze skalowaniem i rozmytym tłem).
 - Przyciski ze złotym połyskiem przy najechaniu.
 - **Ograniczenie animacji:** przy ustawieniu systemowym „reduce motion” wszystkie animacje i tło na żywo są wyłączone, a funkcje działają tak samo.
 
 ## 8. Układ strony (kolejność od góry)
-1. Nagłówek: pasek logowania w prawym górnym rogu (na telefonie nad tytułem), tytuł, podtytuł „A small collection of heavenly figures. Add your own, describe them, change your mind.”, dla gościa podpowiedź o logowaniu.
-2. Panel „Add an angel” (**tylko zalogowany**).
-3. Panel „Find angels” (wszyscy) z licznikiem.
+1. Nagłówek: pasek logowania w prawym górnym rogu (na telefonie nad tytułem), tytuł, podtytuł „Mała kolekcja niebiańskich figurek. Dodaj własne, opisz je, zmień zdanie.”, dla gościa podpowiedź o logowaniu.
+2. Panel „Dodaj anioła” (**tylko zalogowany**).
+3. Panel „Znajdź anioły” (wszyscy) z licznikiem.
 4. Siatka kart; komunikaty „pusta galeria” i „brak wyników”.
-5. Stopka „Mock gallery · ai-sandbox” (do zmiany przez właściciela).
-   Okna: „Edit properties”, podgląd pełnoekranowy, „Log in”.
+5. Stopka „Galeria testowa · ai-sandbox” (do zmiany przez właściciela).
+   Okna: „Edytuj właściwości”, podgląd pełnoekranowy, „Zaloguj się”.
 
 ## 9. Operacje i konfiguracja
 - **Konta użytkowników** definiuje operator w konfiguracji **poza repozytorium** (plik lub zmienne środowiskowe): lista par login + hash hasła. Login rozróżnia wielkość liter. Zmiany kont mogą wymagać restartu. **Brak samodzielnej rejestracji** i brak ekranu zarządzania kontami (sekcja 12).
@@ -131,8 +131,8 @@ Rysunki w stylu wektorowym (proste ilustracje: biała postać ze skrzydłami, au
 | Harfa (mały cherubin) | 60 cm | pink | plaster |
 Obrazy zrób jako własne proste ilustracje SVG (lub, jeśli właściciel dostarczy, użyj jego plików).
 
-## 11. Teksty interfejsu (angielskie, do użycia dosłownie lub z drobnymi zmianami)
-Tytuł „Angel Gallery”; „Add an angel”, „Photos”, „Height (cm)”, „Color”, „Material”, „Add”, „Kind”, „Tick colors, or type your own and press Enter.”, „Tick materials, or type your own and press Enter.”, „Optional. Tick kinds, or type your own and press Enter.”, „Type to filter or add”, „Nothing yet. Type a name and press Enter.”, „Ticking several values in a list? All of them have to match.”, „Any”, „None”; „Find angels”, „Clear”, „Showing X of Y”, „No angel matches these filters.”, „Clear filters”; „Edit properties”, „Save”, „Cancel”, „Edit”, „Delete”; „Log in”, „Log out”, „Signed in as …”, „Username”, „Password”; „Unsupported image type. Use PNG, JPEG, GIF, WebP or SVG.”, „An angel can have at most 12 photos.”, „An angel keeps at least one photo.”, „Wrong username or password.”, „Too many attempts. Try again in a few minutes.”, „Your session has ended. Please log in again.”, „Something went wrong (HTTP NNN). Check the values and try again.”
+## 11. Teksty interfejsu (polskie, do użycia dosłownie lub z drobnymi zmianami)
+Tytuł „Galeria aniołów”; „Dodaj anioła”, „Zdjęcia”, „Wybierz pliki”, „Nie wybrano plików”, „Wysokość (cm)”, „Kolor”, „Materiał”, „Rodzaj”, „Dodaj”, „Zaznacz kolory albo wpisz własny i naciśnij Enter.”, „Zaznacz materiały albo wpisz własny i naciśnij Enter.”, „Opcjonalnie. Zaznacz rodzaje albo wpisz własny i naciśnij Enter.”, „Wpisz, aby filtrować lub dodać”, „Na razie nic. Wpisz nazwę i naciśnij Enter.”, „Brak” (pusta lista w formularzach), „Dowolny” (pusta lista w wyszukiwarce); „Znajdź anioły”, „Wysokość od (cm)”, „Wysokość do (cm)”, „Wyczyść”, „Wyświetlono X z Y”, „Żaden anioł nie pasuje do tych filtrów.”, „Wyczyść filtry”, „Zaznaczasz kilka wartości na liście? Wszystkie muszą pasować.”; „Edytuj właściwości”, „Zapisz”, „Anuluj”, „Edytuj”, „Usuń”, „Potwierdź”; „Zaloguj się”, „Wyloguj się”, „Zalogowano jako …”, „Nazwa użytkownika”, „Hasło”; „Nieobsługiwany typ obrazu. Użyj PNG, JPEG, GIF, WebP lub SVG.”, „Anioł może mieć najwyżej 12 zdjęć.”, „Anioł musi mieć co najmniej jedno zdjęcie.”, „Błędna nazwa użytkownika lub hasło.”, „Zbyt wiele prób. Spróbuj ponownie za kilka minut.”, „Twoja sesja wygasła. Zaloguj się ponownie.”, „Coś poszło nie tak (HTTP NNN). Sprawdź wartości i spróbuj ponownie.”, „Wartość musi wynosić co najmniej 1.”, „Uzupełnij to pole.”, „Wybierz plik.”
 
 ## 12. Poza zakresem (backlog)
 Rejestracja i zarządzanie użytkownikami z poziomu strony; role i uprawnienia per figurka; opisy zdjęć; **zmiana kolejności zdjęć** i podmiana zdjęcia (obecnie: usuń i dodaj ponownie, trafi na koniec); wyszukiwanie po stronie serwera dla dużych zbiorów; paginacja; odzyskiwanie hasła; wiele instancji i bazy rozproszone.
@@ -140,26 +140,26 @@ Rejestracja i zarządzanie użytkownikami z poziomu strony; role i uprawnienia p
 
 ## 13. Scenariusz akceptacyjny (wykonaj i zdaj raport)
 Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem danych** (nigdy na cudzych danych). Skonfiguruj jedno konto testowe.
-1. Wejście na `/angels` jako gość: widać 6 figurek startowych z wysokością, kolorem i materiałem; **brak** panelu dodawania i przycisków Edit/Delete; widać „Log in” i podpowiedź.
-2. Wyszukiwanie jako gość: materiał „wood” → 1 wynik; kolor „BLUE” → 1; wysokość od 170 do 180 → 3; od 180 do 170 → 0 z informacją; „Clear” → 6. Granice włączające (170 i 180 pasują).
+1. Wejście na `/angels` jako gość: widać 6 figurek startowych z wysokością, kolorem i materiałem; **brak** panelu dodawania i przycisków Edit/Delete; widać „Zaloguj się” i podpowiedź.
+2. Wyszukiwanie jako gość: materiał „wood” → 1 wynik; kolor „BLUE” → 1; wysokość od 170 do 180 → 3; od 180 do 170 → 0 z informacją; „Wyczyść” → 6. Granice włączające (170 i 180 pasują).
 3. Próba zmiany jako gość (bezpośrednie żądanie DELETE/POST/PUT) → odmowa 401 bez zmiany danych.
-4. Zły login → „Wrong username or password.” Pięć błędnych prób → szósta, nawet z dobrym hasłem → komunikat o zbyt wielu próbach.
-5. Poprawne logowanie → „Signed in as …”, pojawia się panel dodawania i przyciski Edit/Delete.
+4. Zły login → „Błędna nazwa użytkownika lub hasło.” Pięć błędnych prób → szósta, nawet z dobrym hasłem → komunikat o zbyt wielu próbach.
+5. Poprawne logowanie → „Zalogowano jako …”, pojawia się panel dodawania i przyciski Edit/Delete.
 6. Dodaj figurkę z **4 zdjęciami naraz** (wysokość 20, „gold”, „wood”): nowa karta z odznaką „⟲ 4”, animacja „zlatuje”, przewinięcie do niej.
 7. Karta w galerii **nie obraca zdjęć**: klawisz → na karcie i przeciągnięcie jej zdjęcia nie zmieniają go (cały czas okładka, odznaka „⟲ 4”).
-8. Podgląd: otwiera się od okładki („View 1 / 4”); „View x / 4”, 4 kropki, ↺ ↻, kropka wybiera zdjęcie, ← → obracają i zawijają, Shift+→ przechodzi do innej figurki (pasującej do filtra), autoobrót przechodzi zdjęcia i zatrzymuje się po ręcznym obrocie; przeciągnięcie zdjęcia w podglądzie (ok. 30% szerokości) obraca je i nie zamyka podglądu, a drobny ruch (<6 px) nie obraca; zamknięcie przyciskiem, Esc i kliknięciem w tło; karta nadal pokazuje okładkę.
+8. Podgląd: otwiera się od okładki („Widok 1 / 4”); „Widok x / 4”, 4 kropki, ↺ ↻, kropka wybiera zdjęcie, ← → obracają i zawijają, Shift+→ przechodzi do innej figurki (pasującej do filtra), autoobrót przechodzi zdjęcia i zatrzymuje się po ręcznym obrocie; przeciągnięcie zdjęcia w podglądzie (ok. 30% szerokości) obraca je i nie zamyka podglądu, a drobny ruch (<6 px) nie obraca; zamknięcie przyciskiem, Esc i kliknięciem w tło; karta nadal pokazuje okładkę.
 9. Edycja: zmiana wysokości, koloru, materiału → karta pulsuje, wartości zaktualizowane; usunięcie zdjęcia „×” (licznik maleje, kolejność pozostałych bez zmian); dodanie 2 zdjęć (trafiają na koniec); usuwanie do jednego zdjęcia → ostatnie nie ma „×”; próba przekroczenia 12 → pominięcie z komunikatem.
 10. Walidacja: wysokość 0, „tall”, brak wysokości, pusty kolor, kolor 51 znaków, plik tekstowy zamiast obrazu, plik ponad 5 MB, brak pliku → odmowa i zrozumiały komunikat, bez zapisu.
 11. Bezpieczeństwo: zapytanie zmieniające dane bez tokenu CSRF → 403; z tokenem po wylogowaniu → 401; wgrany SVG ze skryptem nie wykonuje skryptu po otwarciu bezpośrednio; kolor `red;background:url(x)` nie powoduje wstrzyknięcia stylu; tekst `<b>x</b>` w kolorze wyświetla się dosłownie.
-12. Wylogowanie → widok gościa. Wygaśnięcie sesji (zakończ sesję po stronie serwera) i próba zmiany → okno logowania z komunikatem „Your session has ended…”.
+12. Wylogowanie → widok gościa. Wygaśnięcie sesji (zakończ sesję po stronie serwera) i próba zmiany → okno logowania z komunikatem „Twoja sesja wygasła…”.
 13. Kasowanie figurki → potwierdzenie, animacja, znika razem ze wszystkimi plikami zdjęć (sprawdź katalog danych).
 14. **Restart aplikacji:** dane, kolejność zdjęć i konta zostają; dane startowe nie pojawiają się ponownie.
 15. Układ na szerokości ok. 360 px: brak poziomego przewijania, panel danych w podglądzie pod zdjęciem, obsługa dotykiem (w podglądzie obrót poziomym przeciągnięciem; w galerii poziome przeciągnięcie karty nic nie robi, a pionowe przewijanie strony działa).
 16. Ustawienie „reduce motion”: brak animacji i tła na żywo, wszystkie funkcje działają.
 17. **Zasoby:** zmierz pamięć (RSS) po starcie, po załadowaniu strony i po wgraniu 3 zdjęć po 5 MB, najlepiej w środowisku z limitem 512 MB; zmierz czas startu. Podaj wyniki vs cele z sekcji 3.
 18. Powtórne ładowanie strony: zdjęcia pochodzą z cache przeglądarki (sprawdź nagłówki lub brak ponownych pobrań).
-19. Kilka wartości i rodzaj: dodaj figurkę z kolorem „red, rgb(10, 20, 30)”, materiałem „wood, glass” (zaznaczonymi na listach) i rodzajami Hanging + Magnet (w galerii bez rodzajów lista rodzajów jest pusta, więc „Hanging” i „Magnet” wpisuje się i zatwierdza Enterem). Karta i podgląd pokazują dwie próbki koloru, materiały i „Hanging, Magnet”. Wyszukiwanie: „rgb(10, 20, 30), red” → 1, „red, gold” → 0, „glass, wood” → 1, rodzaj Standing → 0 (nikt go nie ma), „Magnet, Standing” → 0 (trzeba mieć oba), Magnet → 1. Edycja zmienia rodzaje (odznaczenie i zaznaczenie), Esc zamyka tylko listę. „Clear” przywraca „Any” we wszystkich listach.
-20. Listy: otwórz listę w formularzu dodawania (wartości z galerii posortowane, jedna raz, kolory z próbką), wpisz fragment (lista się zawęża), wpisz nową nazwę i naciśnij Enter (dodaje się zaznaczona, bez wysłania formularza), wpisz ją wielkimi literami (bez duplikatu), Esc zamyka listę i zostawia wybór. Z klawiatury: Tab, spacja zaznacza i fokus zostaje na polu. Pusty kolor lub materiał jest odrzucany i otwiera listę. Własny rodzaj („Wall plaque”) pojawia się na karcie, w listach innych formularzy i w wyszukiwarce, i jest jedynym rodzajem na tych listach. W wyszukiwarce zaznaczenie od razu filtruje, a „Clear” czyści wybór.
+19. Kilka wartości i rodzaj: dodaj figurkę z kolorem „red, rgb(10, 20, 30)”, materiałem „wood, glass” (zaznaczonymi na listach) i rodzajami Hanging + Magnet (w galerii bez rodzajów lista rodzajów jest pusta, więc „Hanging” i „Magnet” wpisuje się i zatwierdza Enterem). Karta i podgląd pokazują dwie próbki koloru, materiały i „Hanging, Magnet”. Wyszukiwanie: „rgb(10, 20, 30), red” → 1, „red, gold” → 0, „glass, wood” → 1, rodzaj Standing → 0 (nikt go nie ma), „Magnet, Standing” → 0 (trzeba mieć oba), Magnet → 1. Edycja zmienia rodzaje (odznaczenie i zaznaczenie), Esc zamyka tylko listę. „Wyczyść” przywraca „Dowolny” we wszystkich listach.
+20. Listy: otwórz listę w formularzu dodawania (wartości z galerii posortowane, jedna raz, kolory z próbką), wpisz fragment (lista się zawęża), wpisz nową nazwę i naciśnij Enter (dodaje się zaznaczona, bez wysłania formularza), wpisz ją wielkimi literami (bez duplikatu), Esc zamyka listę i zostawia wybór. Z klawiatury: Tab, spacja zaznacza i fokus zostaje na polu. Pusty kolor lub materiał jest odrzucany i otwiera listę. Własny rodzaj („Wall plaque”) pojawia się na karcie, w listach innych formularzy i w wyszukiwarce, i jest jedynym rodzajem na tych listach. W wyszukiwarce zaznaczenie od razu filtruje, a „Wyczyść” czyści wybór.
 
 ## 14. Dla wykonawcy: wybór technologii i sposób pracy
 
@@ -171,7 +171,7 @@ Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem dan
 - Czy właściciel chce przenieść istniejące dane (sekcja 15)?
   **Odpowiedź:** nie padło. Import nie jest zaimplementowany (aplikacja czyta hasła w starym formacie `pbkdf2-sha256$…`, ale nie importuje `angels.json`).
 - Czy interfejs ma zostać po angielsku (domyślnie tak)?
-  **Odpowiedź:** tak, po angielsku.
+  **Odpowiedź:** pierwotnie tak, po angielsku. **Zmiana 2026-12-24: cały interfejs po polsku** (sekcja 16.3, punkt 16).
 
 ### 14.2 Kryteria wyboru stacku (od najważniejszych)
 1. Mieści się w budżecie zasobów (sekcja 3) i **szybko startuje**.
@@ -210,7 +210,7 @@ gdzie kolejność w `images` to kolejność obrotu. Starszy format używał zami
 ### 16.1 Co jest zrobione
 Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymagania bezpieczeństwa (sekcja 6), wygląd i animacje (sekcja 7), układ (sekcja 8) i konfiguracja (sekcja 9) są zaimplementowane. Opis uruchomienia, konfiguracji kont, kopii zapasowej i wdrożenia za proxy z HTTPS jest w `README.md`.
 
-**Scenariusz akceptacyjny (sekcja 13):** punkty 1–16 oraz 18–20 wykonane automatycznie w prawdziwym Chrome (`npm run e2e`, 195 z 195 sprawdzeń, razem z punktami 19 i 20). Punkt 17 (zasoby) zmierzony częściowo, patrz 16.4.
+**Scenariusz akceptacyjny (sekcja 13):** punkty 1–16 oraz 18–20 wykonane automatycznie w prawdziwym Chrome (`npm run e2e`, 205 z 205 sprawdzeń, razem z punktami 19 i 20). Punkt 17 (zasoby) zmierzony częściowo, patrz 16.4.
 
 ### 16.2 Wybrany stack i konfiguracja
 - Node.js ≥ 22.13, SQLite przez wbudowane `node:sqlite`, bez zależności npm. Frontend: moduły ES, bez kroku budowania.
@@ -222,7 +222,7 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 2. **Lint i format:** zamiast ESLint i Prettier jest własna kontrola `npm run check` (składnia plus tabulatory, spacje końcowe, końcowy newline). Zależności deweloperskie czekają na akceptację właściciela.
 3. **Adres strony:** galeria jest pod `/` (FR-1) i dodatkowo pod `/angels` (używane w scenariuszu z sekcji 13).
 4. **Komunikaty błędów walidacji są ogólne**, zgodnie z sekcją 11 (`Something went wrong (HTTP NNN). Check the values and try again.`). Konkretniejszych komunikatów nie dodawano, bo wykraczają poza sekcję 11 (do decyzji właściciela).
-5. **Zdjęcia dodawane po jednym żądaniu na plik** (surowe ciało żądania z typem obrazu, bez multipart). Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei, co pasuje do FR-6 i do licznika „Uploading 2 / 5…”.
+5. **Zdjęcia dodawane po jednym żądaniu na plik** (surowe ciało żądania z typem obrazu, bez multipart). Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei, co pasuje do FR-6 i do licznika „Wysyłanie 2 / 5…”.
 6. **Limit prób logowania** liczy próbę w chwili jej rozpoczęcia i zwraca ją po sukcesie, żeby równoległe zgadywanie nie omijało limitu. Żądania, które nie są poprawnym logowaniem JSON, nie zużywają limitu.
 7. **Sesje są w pamięci procesu.** Restart aplikacji wylogowuje wszystkich (dane i konta zostają).
 8. **Brak importu danych z sekcji 15** (`angels.json`).
@@ -233,6 +233,7 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 13. **Wyszukiwanie po kilku kolorach lub materiałach** (decyzja właściciela, 2026-12-24): wartości po przecinku w polu wyszukiwania łączą się spójnikiem „i” (figurka musi mieć wszystkie), zgodnie z zasadą z FR-2. To mój wybór między „i” a „lub”, bo prośba mówiła tylko „po dwóch kolorach”.
 14. **Kolor wybierany z listy z polami wyboru i własnymi nazwami** (decyzja właściciela, 2026-12-24): własny komponent na elemencie `<details>` (`public/js/picker.js`), w dodawaniu, edycji i wyszukiwarce. Wartość nadal jest jednym tekstem po przecinku, więc samo to nie zmieniało serwera ani bazy.
 15. **Materiał i rodzaj działają jak kolor** (decyzja właściciela, 2026-12-24): te same listy z polami wyboru, polem filtra i własnymi nazwami we wszystkich trzech miejscach. Konsekwencje: (a) **rodzaj jest teraz opcjonalnym tekstem do 50 znaków** (API: pole `kind`, wcześniej tablica `kinds` ze stałymi kodami), więc rodzaje wpisuje się samodzielnie. Listy pokazują wyłącznie rodzaje, które mają dodane figurki, bez stałych propozycji (decyzja właściciela, 2026-12-24); (b) w wyszukiwarce kilka zaznaczonych rodzajów oznacza teraz „wszystkie” (wcześniej „dowolny z nich”), czyli tak samo jak dla kolorów i materiałów, co usuwa dawną niespójność; (c) stara baza jest przy starcie przekształcana: kolumna `kinds` z kodami (`hanging,magnet`) staje się tekstem `kind` („Hanging, Magnet”), a baza sprzed rodzaju dostaje pustą kolumnę (obie ścieżki testowane); (d) poprawiono błąd dostępności: zaznaczenie pola przebudowywało listę i gubiło fokus klawiatury.
+16. **Cały interfejs po polsku** (decyzja właściciela, 2026-12-24; wcześniej, zgodnie z pierwotnym PRD, angielski): strona (`lang="pl"`, tytuł „Galeria aniołów”), wszystkie napisy, komunikaty błędów, etykiety dla czytników ekranu i teksty w sekcji 11. Przy okazji zastąpiono elementy, których język ustawia przeglądarka, bo inaczej strona byłaby po polsku tylko w polskiej przeglądarce: (a) przycisk wyboru plików „Wybierz pliki” z napisem „Nie wybrano plików” / nazwą pliku / „Wybrano plików: N” (prawdziwe pole `<input type="file">` zostaje, tylko niewidoczne); (b) komunikaty walidacji formularzy („Uzupełnij to pole.”, „Wybierz plik.”, „Wartość musi wynosić co najmniej 1.”, „Wpisz poprawną liczbę całkowitą.”); (c) potwierdzenie kasowania jako własne okno z przyciskami „Anuluj” (domyślnie z fokusem) i „Usuń” zamiast `window.confirm`. Liczebniki bez odmiany: „Pominięte zdjęcia: N. Limit to 12.”, „Wybrano plików: N”, bo odmiana (1 zdjęcie, 2 zdjęcia, 5 zdjęć) wymagałaby osobnych form. Tytuł zawija się między słowami, a nie w środku („Galeria / aniołów” na telefonie). Logi serwera dla operatora i testy pozostają po angielsku/polsku jak dotąd.
 
 ### 16.4 Pomiary (sekcja 3, punkt 17 scenariusza)
 Środowisko: Node 25.4, macOS arm64, host bez limitu pamięci (`npm run measure`).
@@ -247,6 +248,7 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 **Nie zmierzono** w środowisku z limitem 512 MB: Docker wymaga logowania do organizacji `m10sdocker`. Liczby pochodzą z hosta, a na Linuksie RSS bywa niższy.
 
 ### 16.5 Czego nie zweryfikowano
+- **Polskie brzmienie tekstów** napisałem sam i nie przeszło korekty. Warto przejrzeć sformułowania (np. „Brak”/„Dowolny” na listach, „Wyczyść”, „Rodzaj”).
 - Płynność animacji w ruchu (przechył 3D kart, tło na żywo, fala w tytule). Sprawdzono tylko, że animacje startują i się sprzątają, oraz zrzut ekranu lotu zdjęcia w połowie.
 - Przeglądarki inne niż Chrome i prawdziwe urządzenie dotykowe (dotyk emulowany).
 - Ukryty prompt hasła w terminalu (przetestowano tryb z potoku).

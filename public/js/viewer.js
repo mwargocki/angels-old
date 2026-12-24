@@ -29,8 +29,8 @@ export function createViewer(gallery) {
     const count = angel.images.length;
     angel.viewIndex = wrap(angel.viewIndex ?? 0, count);
     img.src = imageUrl(angel.id, angel.images[angel.viewIndex].id);
-    img.alt = `Angel figurine, view ${angel.viewIndex + 1} of ${count}`;
-    viewLabel.textContent = `View ${angel.viewIndex + 1} / ${count}`;
+    img.alt = `Figurka anioła, widok ${angel.viewIndex + 1} z ${count}`;
+    viewLabel.textContent = `Widok ${angel.viewIndex + 1} / ${count}`;
     [...dots.children].forEach((dot, index) => {
       if (index === angel.viewIndex) dot.setAttribute('aria-current', 'true');
       else dot.removeAttribute('aria-current');
@@ -46,7 +46,7 @@ export function createViewer(gallery) {
         h('button', {
           type: 'button',
           class: 'dot',
-          'aria-label': `Show photo ${index + 1}`,
+          'aria-label': `Pokaż zdjęcie ${index + 1}`,
           onclick: () => {
             stopAuto();
             setView(index);
@@ -118,7 +118,7 @@ export function createViewer(gallery) {
     autoTimer = setInterval(() => turn(1), AUTO_ROTATE_MS);
     playButton.textContent = '❚❚';
     playButton.setAttribute('aria-pressed', 'true');
-    playButton.setAttribute('aria-label', 'Pause auto-rotate');
+    playButton.setAttribute('aria-label', 'Zatrzymaj automatyczny obrót');
   }
 
   function stopAuto() {
@@ -126,7 +126,7 @@ export function createViewer(gallery) {
     autoTimer = 0;
     playButton.textContent = '▶';
     playButton.setAttribute('aria-pressed', 'false');
-    playButton.setAttribute('aria-label', 'Start auto-rotate');
+    playButton.setAttribute('aria-label', 'Włącz automatyczny obrót');
   }
 
   // ---- opening and closing ----

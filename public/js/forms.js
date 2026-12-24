@@ -17,7 +17,7 @@ export function createAddForm({ onCreated }) {
   let busy = false;
 
   files.addEventListener('change', () => {
-    message.textContent = files.files.length > state.limits.maxPhotos ? `Pick at most ${state.limits.maxPhotos} photos.` : '';
+    message.textContent = files.files.length > state.limits.maxPhotos ? `Wybierz najwyżej ${state.limits.maxPhotos} zdjęć.` : '';
   });
 
   form.addEventListener('submit', async (event) => {
@@ -26,7 +26,7 @@ export function createAddForm({ onCreated }) {
     message.textContent = '';
     const chosen = [...files.files];
     if (chosen.length > state.limits.maxPhotos) {
-      message.textContent = `Pick at most ${state.limits.maxPhotos} photos.`;
+      message.textContent = `Wybierz najwyżej ${state.limits.maxPhotos} zdjęć.`;
       return;
     }
     if (!form.reportValidity()) return;
@@ -40,11 +40,11 @@ export function createAddForm({ onCreated }) {
         if (file.size === 0 || file.size > state.limits.maxPhotoBytes) throw new ApiError(file.size ? 413 : 400, null);
       }
       const fields = { height: Number(height.value), color: color.value, material: material.value, kind: kind.value };
-      if (chosen.length > 1) message.textContent = `Uploading 1 / ${chosen.length}…`;
+      if (chosen.length > 1) message.textContent = `Wysyłanie 1 / ${chosen.length}…`;
       let latest = await api.create(fields, chosen[0]);
       let failure = null;
       for (let i = 1; i < chosen.length; i += 1) {
-        message.textContent = `Uploading ${i + 1} / ${chosen.length}…`;
+        message.textContent = `Wysyłanie ${i + 1} / ${chosen.length}…`;
         try {
           latest = await api.addPhoto(latest.id, chosen[i]);
         } catch (err) {
@@ -54,7 +54,7 @@ export function createAddForm({ onCreated }) {
       }
       const angel = mergeAngel(latest);
       form.reset();
-      message.textContent = failure ? `The angel was added, but photo ${failure.number} failed: ${messageFor(failure.err)}` : '';
+      message.textContent = failure ? `Anioł został dodany, ale zdjęcie ${failure.number} nie powiodło się: ${messageFor(failure.err)}` : '';
       onCreated(angel);
     } catch (err) {
       message.textContent = messageFor(err);

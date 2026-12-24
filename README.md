@@ -1,6 +1,6 @@
 # Angel Gallery
 
-Strona „Galeria aniołów”: kolekcja figurek z właściwościami (wysokość, kolor, materiał) i kilkoma zdjęciami, które można obracać jak na talerzu obrotowym. Goście przeglądają i wyszukują, zalogowani właściciele dodają, edytują i kasują. Interfejs jest po angielsku. Specyfikacja: [`plan/prd.md`](plan/prd.md).
+Strona „Galeria aniołów”: kolekcja figurek z właściwościami (wysokość, kolor, materiał) i kilkoma zdjęciami, które można obracać jak na talerzu obrotowym. Goście przeglądają i wyszukują, zalogowani właściciele dodają, edytują i kasują. Interfejs jest po polsku. Specyfikacja: [`plan/prd.md`](plan/prd.md).
 
 **Stack:** Node.js (≥ 22.13) bez żadnych zależności npm: `node:http`, wbudowany `node:sqlite` i `node:crypto`. Frontend to zwykły HTML/CSS i moduły ES, bez kroku budowania. Jeden proces, jeden katalog z danymi.
 

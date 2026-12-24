@@ -46,8 +46,8 @@ describe('search', () => {
     const f = { ...emptyFilter(), min: 180, max: 170 };
     assert.equal(isInverted(f), true);
     assert.equal(run(f).length, 0);
-    assert.match(countText(0, 6, f), /^Showing 0 of 6 — /);
-    assert.equal(countText(3, 6, emptyFilter()), 'Showing 3 of 6');
+    assert.match(countText(0, 6, f), /^Wyświetlono 0 z 6 — /);
+    assert.equal(countText(3, 6, emptyFilter()), 'Wyświetlono 3 z 6');
   });
 
   it('parses bounds', () => {

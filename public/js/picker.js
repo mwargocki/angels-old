@@ -23,11 +23,11 @@ export function createPicker(input, { labelId, empty, noun = 'value' }) {
   const filter = h('input', {
     type: 'text',
     class: 'picker-filter',
-    placeholder: 'Type to filter or add',
+    placeholder: 'Wpisz, aby filtrować lub dodać',
     autocomplete: 'off',
-    'aria-label': `Filter or add a ${noun}`,
+    'aria-label': `Filtruj lub dodaj (${noun})`,
   });
-  const list = h('div', { class: 'picker-options', role: 'group', 'aria-label': `Choose ${noun}s` });
+  const list = h('div', { class: 'picker-options', role: 'group', 'aria-label': `Wybierz (${noun})` });
   const details = h('details', { class: 'dropdown picker' }, summary, h('div', { class: 'menu' }, filter, list));
   input.after(details);
 
@@ -74,9 +74,9 @@ export function createPicker(input, { labelId, empty, noun = 'value' }) {
         box.addEventListener('change', () => toggle(value, box.checked));
         return h('label', { class: 'check' }, box, swatch(value), h('span', {}, value));
       });
-    if (!all.length && !typed) rows.push(h('p', { class: 'picker-empty' }, 'Nothing yet. Type a name and press Enter.'));
+    if (!all.length && !typed) rows.push(h('p', { class: 'picker-empty' }, 'Na razie nic. Wpisz nazwę i naciśnij Enter.'));
     if (typed && !all.some((value) => normalize(value) === query)) {
-      rows.push(h('button', { type: 'button', class: 'picker-add', onclick: addTyped }, `Add “${typed}”`));
+      rows.push(h('button', { type: 'button', class: 'picker-add', onclick: addTyped }, `Dodaj „${typed}”`));
     }
     replaceChildren(list, rows);
   }

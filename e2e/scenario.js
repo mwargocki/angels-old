@@ -95,6 +95,14 @@ async function closeLists() {
   await page.click({ x: 5, y: 5 });
 }
 
+// Deleting asks first: open the confirmation and accept it.
+async function deleteCard(selector) {
+  await page.click(selector);
+  await page.waitFor(`document.getElementById('confirm-dialog').open`);
+  await sleep(200);
+  await page.click('#confirm-ok');
+}
+
 async function login(base, user = 'alice', pass = 'correct horse battery staple') {
   await page.click('#authbar button');
   await page.waitFor(`document.getElementById('login-dialog').open`);
@@ -122,8 +130,9 @@ try {
     check('cards show height, color and material', info.every(([h, c, m]) => /^\d+ cm$/.test(h) && c && m), JSON.stringify(info));
     check('Add panel hidden', await page.eval(`document.getElementById('add-panel').hidden`));
     check('no Edit/Delete buttons', (await page.eval(`document.querySelectorAll('.card-actions button').length`)) === 0);
-    check('"Log in" button visible', (await text('#authbar button')) === 'Log in');
-    check('login hint visible', /Log in to add, edit or delete angels\./.test(await text('#login-hint')));
+    check('page language and title are Polish', (await page.eval(`document.documentElement.lang`)) === 'pl' && (await page.eval(`document.title`)) === 'Galeria aniołów');
+    check('"Log in" button visible', (await text('#authbar button')) === 'Zaloguj się');
+    check('login hint visible', /Zaloguj się, aby dodawać, edytować lub usuwać anioły\./.test(await text('#login-hint')));
     check('no console errors', page.errors.length === 0, JSON.stringify(page.errors));
     await page.screenshot(path.join(SHOTS, '01-guest.png'));
   });
@@ -134,7 +143,7 @@ try {
     await setValue('#find-material', 'wood');
     await settle();
     check('material "wood" -> 1', (await cardsShown()) === 1, String(await cardsShown()));
-    check('counter "Showing 1 of 6"', (await text('#find-count')) === 'Showing 1 of 6');
+    check('counter "Showing 1 of 6"', (await text('#find-count')) === 'Wyświetlono 1 z 6');
     await page.click('#find-clear');
     await settle();
     check('Clear -> 6', (await cardsShown()) === 6);
@@ -150,8 +159,8 @@ try {
     await setValue('#find-max', '170');
     await settle();
     check('180-170 -> 0', (await cardsShown()) === 0);
-    check('counter explains the inverted range', /higher/.test(await text('#find-count')), await text('#find-count'));
-    check('"No angel matches" with a Clear filters button', /No angel matches these filters\./.test(await text('#empty-text')) && !(await page.eval(`document.getElementById('empty-clear').hidden`)));
+    check('counter explains the inverted range', /większe niż/.test(await text('#find-count')), await text('#find-count'));
+    check('"No angel matches" with a Clear filters button', /Żaden anioł nie pasuje do tych filtrów\./.test(await text('#empty-text')) && !(await page.eval(`document.getElementById('empty-clear').hidden`)));
     await page.click('#empty-clear');
     await settle();
     check('Clear filters -> 6', (await cardsShown()) === 6);
@@ -180,18 +189,20 @@ try {
       await page.waitFor(`document.querySelectorAll('.card').length === 6`);
       await login(other.base, 'alice', 'nope');
       await page.waitFor(`document.getElementById('login-message').textContent !== ''`);
-      check('wrong password message', (await text('#login-message')) === 'Wrong username or password.');
+      check('wrong password message', (await text('#login-message')) === 'Błędna nazwa użytkownika lub hasło.');
       for (const [user, pass] of [['nobody', 'x'], ['alice', 'x'], ['alice', 'y'], ['alice', 'z']]) {
         await page.fill('#login-user', user);
         await page.fill('#login-pass', pass);
         await page.click('#login-submit');
-        await sleep(450);
+        // wait for the answer: while a request is running, submitting again is ignored
+        await sleep(100);
+        await page.waitFor(`!document.getElementById('login-submit').disabled`);
       }
       await page.fill('#login-user', 'alice');
       await page.fill('#login-pass', 'correct horse battery staple');
       await page.click('#login-submit');
-      await page.waitFor(`document.getElementById('login-message').textContent.startsWith('Too many')`);
-      check('sixth attempt, even with the right password, is refused', (await text('#login-message')) === 'Too many attempts. Try again in a few minutes.');
+      await page.waitFor(`document.getElementById('login-message').textContent.startsWith('Zbyt wiele')`);
+      check('sixth attempt, even with the right password, is refused', (await text('#login-message')) === 'Zbyt wiele prób. Spróbuj ponownie za kilka minut.');
       check('still a guest', (await page.eval(`document.getElementById('add-panel').hidden`)));
       await page.screenshot(path.join(SHOTS, '04-login-limited.png'));
     } finally {
@@ -206,8 +217,8 @@ try {
     await page.waitFor(`document.querySelectorAll('.card').length === 6`);
     await login(server.base);
     await page.waitFor(`!document.getElementById('add-panel').hidden`);
-    check('"Signed in as alice"', (await text('.who')) === 'Signed in as alice', await text('.who'));
-    check('Log out button', (await text('#authbar button')) === 'Log out');
+    check('"Signed in as alice"', (await text('.who')) === 'Zalogowano jako alice', await text('.who'));
+    check('Log out button', (await text('#authbar button')) === 'Wyloguj się');
     check('Edit and Delete on every card', (await page.eval(`document.querySelectorAll('.card-actions button').length`)) === 12);
     check('hint hidden', await page.eval(`document.getElementById('login-hint').hidden`));
     await sleep(800);
@@ -218,7 +229,9 @@ try {
   await step('6. Add an angel with four photos at once', async () => {
     await observeClasses();
     await watchSparks();
+    check('no files: the label says so in Polish', (await text('#add-files-names')) === 'Nie wybrano plików');
     await page.setFiles('#add-files', four);
+    check('four files: the label counts them', (await text('#add-files-names')) === 'Wybrano plików: 4', await text('#add-files-names'));
     await setValue('#add-height', '20');
     await setValue('#add-color', 'gold');
     await setValue('#add-material', 'wood');
@@ -261,23 +274,23 @@ try {
     await page.key('Enter');
     await page.waitFor(`document.getElementById('viewer').open`);
     await sleep(800);
-    check('opens at the cover', (await text('#v-view')) === 'View 1 / 4', await text('#v-view'));
+    check('opens at the cover', (await text('#v-view')) === 'Widok 1 / 4', await text('#v-view'));
     check('4 dots', (await page.eval(`document.querySelectorAll('#v-dots .dot').length`)) === 4);
     check('↺ and ↻ present', (await text('#v-ccw')) === '↺' && (await text('#v-cw')) === '↻');
     check('page behind does not scroll', (await page.eval(`getComputedStyle(document.documentElement).overflow`)) === 'hidden');
     check('height, color, material and position shown', (await text('#v-height')) === '20 cm' && (await text('#v-color')).includes('gold') && (await text('#v-material')) === 'wood' && (await text('#v-pos')) === '7 / 7');
     await page.screenshot(path.join(SHOTS, '08-viewer.png'));
     await page.click('#v-dots .dot:nth-child(1)');
-    check('dot selects photo', (await text('#v-view')) === 'View 1 / 4');
+    check('dot selects photo', (await text('#v-view')) === 'Widok 1 / 4');
     check('active dot marked', (await page.eval(`document.querySelector('#v-dots .dot[aria-current]') === document.querySelector('#v-dots .dot:nth-child(1)')`)));
     await page.key('ArrowLeft');
-    check('← wraps to the last photo', (await text('#v-view')) === 'View 4 / 4');
+    check('← wraps to the last photo', (await text('#v-view')) === 'Widok 4 / 4');
     await page.key('ArrowRight');
-    check('→ wraps to the first photo', (await text('#v-view')) === 'View 1 / 4');
+    check('→ wraps to the first photo', (await text('#v-view')) === 'Widok 1 / 4');
     await page.click('#v-cw');
-    check('↻ goes forward', (await text('#v-view')) === 'View 2 / 4');
+    check('↻ goes forward', (await text('#v-view')) === 'Widok 2 / 4');
     await page.click('#v-ccw');
-    check('↺ goes back', (await text('#v-view')) === 'View 1 / 4');
+    check('↺ goes back', (await text('#v-view')) === 'Widok 1 / 4');
     await page.key('ArrowRight', { shift: true });
     await sleep(300);
     check('Shift+→ goes to another angel (wraps to 1 / 7)', (await text('#v-pos')) === '1 / 7' && (await text('#v-height')) !== '20 cm', await text('#v-pos'));
@@ -375,7 +388,7 @@ try {
     await page.setFiles('#edit-files', thirteen);
     await page.waitFor(`document.getElementById('edit-count').textContent === '12 / 12'`, { timeout: 15000 });
     await sleep(200);
-    check('over the limit: skipped with a message', (await text('#edit-status')) === '2 photo(s) skipped: the limit is 12.', await text('#edit-status'));
+    check('over the limit: skipped with a message', (await text('#edit-status')) === 'Pominięte zdjęcia: 2. Limit to 12.', await text('#edit-status'));
     check('file field disabled at 12', await page.eval(`document.getElementById('edit-files').disabled`));
     await setValue('#edit-height', '33');
     await setValue('#edit-color', 'red');
@@ -398,7 +411,7 @@ try {
     await page.setFiles('#add-files', [four[0]]);
     await setValue('#add-height', '77');
     await setValue('#add-color', 'red, rgb(10, 20, 30)');
-    check('the lists start empty: None', (await listSummary('add-material')) === 'None' && (await listSummary('add-kind')) === 'None');
+    check('the lists start empty: None', (await listSummary('add-material')) === 'Brak' && (await listSummary('add-kind')) === 'Brak');
 
     await openList('add-material');
     await tickOption('add-material', 'wood');
@@ -408,7 +421,7 @@ try {
 
     await openList('add-kind');
     check('kind: no figure has a kind, so nothing is offered', (await listOptions('add-kind')).length === 0);
-    check('...and the list says so', (await text(`${listOf('add-kind')} .picker-empty`)) === 'Nothing yet. Type a name and press Enter.');
+    check('...and the list says so', (await text(`${listOf('add-kind')} .picker-empty`)) === 'Na razie nic. Wpisz nazwę i naciśnij Enter.');
     await page.type('Hanging');
     await page.key('Enter');
     await page.type('Magnet');
@@ -420,7 +433,7 @@ try {
     await page.click('#add-submit');
     await page.waitFor(`document.querySelectorAll('.card').length === 8`, { timeout: 15000 });
     await sleep(1800);
-    check('the add form clears all three lists', (await listSummary('add-kind')) === 'None' && (await listSummary('add-material')) === 'None' && (await listSummary('add-color')) === 'None');
+    check('the add form clears all three lists', (await listSummary('add-kind')) === 'Brak' && (await listSummary('add-material')) === 'Brak' && (await listSummary('add-color')) === 'Brak');
     check('two colors give two swatches', (await page.eval(`document.querySelectorAll('${color} .swatch').length`)) === 2);
     check('a color with commas inside brackets stays one color', (await page.eval(`[...document.querySelectorAll('${color} .color-item')].map((e) => e.textContent.trim())`)).join('|') === 'red|rgb(10, 20, 30)');
     check('the card shows the kind as typed', (await text(`${lastCard} .fact-kind`)) === 'Hanging, Magnet', await text(`${lastCard} .fact-kind`));
@@ -451,7 +464,7 @@ try {
     check('two materials need both ("glass, wood" -> the new figure)', (await cardsShown()) === 1);
     await page.click('#find-clear');
     await sleep(500);
-    check('Clear resets every search list to Any', (await listSummary('find-color')) === 'Any' && (await listSummary('find-material')) === 'Any' && (await listSummary('find-kind')) === 'Any');
+    check('Clear resets every search list to Any', (await listSummary('find-color')) === 'Dowolny' && (await listSummary('find-material')) === 'Dowolny' && (await listSummary('find-kind')) === 'Dowolny');
 
     await setValue('#find-kind', 'Standing');
     await sleep(500);
@@ -468,7 +481,7 @@ try {
     await tickOption('find-kind', 'Hanging');
     await sleep(500);
     check('kinds "Magnet, Hanging" -> still that figure', (await cardsShown()) === 1);
-    check('the counter says Showing 1 of 8', (await text('#find-count')) === 'Showing 1 of 8', await text('#find-count'));
+    check('the counter says Showing 1 of 8', (await text('#find-count')) === 'Wyświetlono 1 z 8', await text('#find-count'));
     await closeLists();
     await page.click('#find-clear');
     await sleep(500);
@@ -508,7 +521,7 @@ try {
     check('saving changes the kind on the card', (await text(`${lastCard} .fact-kind`)) === 'Hanging, Standing', await text(`${lastCard} .fact-kind`));
 
     // clean up through the UI, so the page stays in step with the server
-    await page.click(`${lastCard} .card-actions .btn-danger`);
+    await deleteCard(`${lastCard} .card-actions .btn-danger`);
     await page.waitFor(`document.querySelectorAll('.card').length === 7`, { timeout: 5000 });
   });
 
@@ -534,7 +547,7 @@ try {
       }
       await page.type('zzz own');
       await sleep(100);
-      check(`${field}: an unknown name leaves only the Add row`, (await listShown(id)) === 0 && (await text(`${listOf(id)} .picker-add`)) === 'Add “zzz own”');
+      check(`${field}: an unknown name leaves only the Add row`, (await listShown(id)) === 0 && (await text(`${listOf(id)} .picker-add`)) === 'Dodaj „zzz own”');
       await page.key('Enter');
       await sleep(100);
       check(`${field}: Enter adds it, ticked, and does not submit the form`, (await listValue(id)).endsWith('zzz own') && (await page.eval(`document.querySelectorAll('.card').length`)) === 7);
@@ -548,7 +561,7 @@ try {
     }
     await page.eval(`document.getElementById('add-form').reset()`);
     await sleep(150);
-    check('resetting the form empties all lists', (await listSummary('add-color')) === 'None' && (await listSummary('add-material')) === 'None' && (await listSummary('add-kind')) === 'None' && (await listValue('add-kind')) === '');
+    check('resetting the form empties all lists', (await listSummary('add-color')) === 'Brak' && (await listSummary('add-material')) === 'Brak' && (await listSummary('add-kind')) === 'Brak' && (await listValue('add-kind')) === '');
 
     // keyboard only: Space ticks, the focus stays on the box, Esc closes just the list
     await page.scrollIntoView('#add-form');
@@ -625,12 +638,12 @@ try {
     await sleep(500);
     check('the added color is saved and shown on the card', (await text(`${lastCard} .fact-color`)).includes('indigo'), await text(`${lastCard} .fact-color`));
     check('...and is offered in the lists afterwards', (await listOptions('find-color')).includes('indigo'));
-    await page.click(`${lastCard} .card-actions .btn-danger`);
+    await deleteCard(`${lastCard} .card-actions .btn-danger`);
     await page.waitFor(`document.querySelectorAll('.card').length === 7`, { timeout: 5000 });
 
     // the search lists: ticking filters at once, "Any" when empty
     await page.scrollIntoView('#find-form');
-    check('the search lists say Any', (await listSummary('find-color')) === 'Any');
+    check('the search lists say Any', (await listSummary('find-color')) === 'Dowolny');
     await openList('find-color');
     await tickOption('find-color', 'gold');
     await sleep(500);
@@ -641,7 +654,7 @@ try {
     await page.key('Escape');
     await page.click('#find-clear');
     await sleep(500);
-    check('Clear empties the lists and shows everything', (await listSummary('find-color')) === 'Any' && (await cardsShown()) === 7);
+    check('Clear empties the lists and shows everything', (await listSummary('find-color')) === 'Dowolny' && (await cardsShown()) === 7);
   });
 
   // 10
@@ -649,7 +662,9 @@ try {
     const baseline = (await apiList()).length;
     const attempt = async (label, { height = '20', color = 'gold', material = 'wood', upload = [four[0]] }, expectMessage) => {
       await page.scrollIntoView('#add-form');
-      await page.setFiles('#add-files', upload);
+      if (upload.length) await page.setFiles('#add-files', upload);
+      else await page.eval(`document.getElementById('add-files').value = ''`);
+      await page.eval(`document.getElementById('add-files').dispatchEvent(new Event('change', { bubbles: true }))`);
       await setValue('#add-height', height);
       await setValue('#add-color', color);
       await setValue('#add-material', material);
@@ -662,19 +677,21 @@ try {
       if (expectMessage) check(`${label}: message`, message.startsWith(expectMessage), message);
     };
     await attempt('height 0', { height: '0' });
+    check('the validation bubble is in Polish (height 0)', (await page.eval(`document.getElementById('add-height').validationMessage`)) === 'Wartość musi wynosić co najmniej 1.', await page.eval(`document.getElementById('add-height').validationMessage`));
     await attempt('height missing', { height: '' });
     await attempt('empty color', { color: '' });
-    await attempt('51-character color', { color: 'c'.repeat(51) }, 'Something went wrong (HTTP 400)');
-    await attempt('blank color', { color: '   ' }, 'Something went wrong (HTTP 400)');
-    await attempt('51-character material', { material: 'm'.repeat(51) }, 'Something went wrong (HTTP 400)');
-    await attempt('text file instead of an image', { upload: [textFile] }, 'Unsupported image type. Use PNG, JPEG, GIF, WebP or SVG.');
-    await attempt('file over 5 MB', { upload: [bigFile] }, 'Something went wrong (HTTP 413)');
+    await attempt('51-character color', { color: 'c'.repeat(51) }, 'Coś poszło nie tak (HTTP 400)');
+    await attempt('blank color', { color: '   ' }, 'Coś poszło nie tak (HTTP 400)');
+    await attempt('51-character material', { material: 'm'.repeat(51) }, 'Coś poszło nie tak (HTTP 400)');
+    await attempt('text file instead of an image', { upload: [textFile] }, 'Nieobsługiwany typ obrazu. Użyj PNG, JPEG, GIF, WebP lub SVG.');
+    await attempt('file over 5 MB', { upload: [bigFile] }, 'Coś poszło nie tak (HTTP 413)');
     await attempt('no file', { upload: [] });
+    check('...and for a missing file (the field really is empty)', (await page.eval(`document.getElementById('add-files').files.length`)) === 0 && (await page.eval(`document.getElementById('add-files').validationMessage`)) === 'Wybierz plik.' && (await text('#add-files-names')) === 'Nie wybrano plików', `${await page.eval(`document.getElementById('add-files').validationMessage`)} | ${await text('#add-files-names')}`);
     const tooMany = [...thirteen];
     await page.setFiles('#add-files', tooMany);
     await page.eval(`document.getElementById('add-files').dispatchEvent(new Event('change', { bubbles: true }))`);
-    check('more than 12 files: "Pick at most 12 photos."', (await text('#add-message')) === 'Pick at most 12 photos.', await text('#add-message'));
-    await page.setFiles('#add-files', []);
+    check('more than 12 files: "Pick at most 12 photos."', (await text('#add-message')) === 'Wybierz najwyżej 12 zdjęć.', await text('#add-message'));
+    await page.eval(`document.getElementById('add-files').value = ''`);
     await page.eval(`document.getElementById('add-message').textContent = ''`);
   });
 
@@ -729,7 +746,7 @@ try {
 
   // 12
   await step('12. Logout and session expiry', async () => {
-    check('after logout: guest view', (await text('#authbar button')) === 'Log in' && (await page.eval(`document.querySelectorAll('.card-actions button').length`)) === 0);
+    check('after logout: guest view', (await text('#authbar button')) === 'Zaloguj się' && (await page.eval(`document.querySelectorAll('.card-actions button').length`)) === 0);
     await login(server.base);
     await page.waitFor(`!document.getElementById('add-panel').hidden`);
     server.app.sessions.clear();
@@ -739,7 +756,7 @@ try {
     await sleep(400);
     await page.click('#edit-save');
     await page.waitFor(`document.getElementById('login-dialog').open`);
-    check('login window shows the session message', (await text('#login-message')) === 'Your session has ended. Please log in again.', await text('#login-message'));
+    check('login window shows the session message', (await text('#login-message')) === 'Twoja sesja wygasła. Zaloguj się ponownie.', await text('#login-message'));
     check('page went back to the guest view', (await page.eval(`document.getElementById('add-panel').hidden`)) && (await page.eval(`document.querySelectorAll('.card-actions button').length`)) === 0);
     check('edit window was closed', !(await isOpen('#edit-dialog')));
     await page.screenshot(path.join(SHOTS, '12-session-ended.png'));
@@ -755,8 +772,22 @@ try {
     const filesBefore = imageFiles();
     await page.scrollIntoView('#gallery .card:first-child');
     await page.click('#gallery .card:first-child .card-actions .btn-danger');
+    await page.waitFor(`document.getElementById('confirm-dialog').open`);
+    await sleep(250);
+    check('confirmation text', (await text('#confirm-text')) === 'Usunąć tego anioła? Wszystkie jego zdjęcia również zostaną usunięte.', await text('#confirm-text'));
+    check('the buttons are in Polish', (await text('#confirm-ok')) === 'Usuń' && (await text('#confirm-cancel')) === 'Anuluj');
+    check('Cancel has the focus first (a safe default)', await page.eval(`document.activeElement.id === 'confirm-cancel'`));
+    await page.click('#confirm-cancel');
+    await sleep(500);
+    check('Cancel keeps the angel', !(await isOpen('#confirm-dialog')) && (await apiList()).length === list.length && (await page.eval(`document.querySelectorAll('.card').length`)) === list.length);
+    await page.click('#gallery .card:first-child .card-actions .btn-danger');
+    await page.waitFor(`document.getElementById('confirm-dialog').open`);
+    await sleep(250);
+    await page.key('Escape');
+    await sleep(300);
+    check('Esc also cancels', !(await isOpen('#confirm-dialog')) && (await apiList()).length === list.length);
+    await deleteCard('#gallery .card:first-child .card-actions .btn-danger');
     await page.waitFor(`document.querySelectorAll('.card').length === ${list.length - 1}`, { timeout: 5000 });
-    check('confirmation text', dialogs.at(-1) === 'Delete this angel? All of its photos will be removed as well.', dialogs.at(-1));
     check('card flies away', await seenClass('fx-ascend'));
     check('removed on the server', (await apiList()).length === list.length - 1);
     check('all of its photo files are gone', imageFiles() === filesBefore - target.images.length, `${filesBefore} -> ${imageFiles()}`);
@@ -774,7 +805,7 @@ try {
     check('the deleted starting figure did not come back', after.length === 6);
     await login(server.base);
     await page.waitFor(`!document.getElementById('add-panel').hidden`);
-    check('account still works', (await text('.who')) === 'Signed in as alice');
+    check('account still works', (await text('.who')) === 'Zalogowano jako alice');
   });
 
   // 15
@@ -784,6 +815,8 @@ try {
     await page.waitFor(`document.querySelectorAll('.card').length === ${(await apiList()).length}`);
     await sleep(1500);
     check('no horizontal scrolling', (await page.eval(`document.documentElement.scrollWidth <= window.innerWidth`)));
+    const brokenWords = await page.eval(`[...document.querySelectorAll('.word')].filter((w) => new Set([...w.querySelectorAll('.ch')].map((c) => c.offsetTop)).size > 1).length`);
+    check('the title breaks between words, never inside one', brokenWords === 0, String(brokenWords));
     await page.screenshot(path.join(SHOTS, '15-mobile.png'));
     await page.scrollIntoView('#gallery .card:first-child .card-photo');
     const c = await page.center('#gallery .card:first-child .card-photo');
@@ -830,7 +863,7 @@ try {
     await page.click('#gallery .card:first-child .card-photo');
     await page.waitFor(`document.getElementById('viewer').open`);
     await page.key('ArrowRight');
-    check('preview and rotation still work', (await text('#v-view')) === 'View 2 / 3', await text('#v-view'));
+    check('preview and rotation still work', (await text('#v-view')) === 'Widok 2 / 3', await text('#v-view'));
     await page.key('Escape');
     await sleep(200);
     check('closing works', !(await isOpen('#viewer')));

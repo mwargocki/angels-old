@@ -231,6 +231,57 @@ input::file-selector-button {
   margin-right: 0;
 }
 
+.file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 6, 30, 0.55);
+}
+
+/* The real file field stays for forms and keyboards, but its English browser text is not shown. */
+.file-input {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+.file-input:focus-visible + .file-btn {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.file-input:disabled + .file-btn {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.file-btn {
+  padding: 6px 16px;
+  font-size: 0.95rem;
+}
+
+.file-names {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#confirm-text {
+  margin: 0;
+  color: var(--ink);
+}
+
 .picker-empty {
   margin: 4px 0 8px;
   color: var(--muted);

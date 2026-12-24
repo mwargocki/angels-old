@@ -52,8 +52,8 @@ export function matches(angel, f) {
 }
 
 export function countText(shown, total, f) {
-  const base = `Showing ${shown} of ${total}`;
-  return isInverted(f) ? `${base} — “from” is higher than “to”` : base;
+  const base = `Wyświetlono ${shown} z ${total}`;
+  return isInverted(f) ? `${base} — „od” jest większe niż „do”` : base;
 }
 
 export function uniqueValues(angels, key) {

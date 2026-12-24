@@ -80,10 +80,10 @@ export function createEditDialog({ onSaved, onPhotosChanged }) {
         h(
           'li',
           { class: 'thumb' },
-          h('img', { src: imageUrl(angel.id, image.id), alt: `Photo ${index + 1}` }),
+          h('img', { src: imageUrl(angel.id, image.id), alt: `Zdjęcie ${index + 1}` }),
           h('span', { class: 'thumb-num', 'aria-hidden': 'true' }, index + 1),
           total > 1
-            ? h('button', { type: 'button', class: 'thumb-remove', 'aria-label': `Remove photo ${index + 1}`, disabled: busy, onclick: () => removePhoto(image.id) }, '×')
+            ? h('button', { type: 'button', class: 'thumb-remove', 'aria-label': `Usuń zdjęcie ${index + 1}`, disabled: busy, onclick: () => removePhoto(image.id) }, '×')
             : null,
         ),
       ),
@@ -112,12 +112,12 @@ export function createEditDialog({ onSaved, onPhotosChanged }) {
     const room = Math.max(0, limit() - angel.images.length);
     const accepted = chosen.slice(0, room);
     const skipped = chosen.length - accepted.length;
-    const note = skipped ? `${skipped} photo(s) skipped: the limit is ${limit()}.` : '';
+    const note = skipped ? `Pominięte zdjęcia: ${skipped}. Limit to ${limit()}.` : '';
     status.textContent = note;
     setBusy(true);
     try {
       for (const [index, file] of accepted.entries()) {
-        status.textContent = `Uploading ${index + 1} / ${accepted.length}…`;
+        status.textContent = `Wysyłanie ${index + 1} / ${accepted.length}…`;
         if (file.size > state.limits.maxPhotoBytes) throw new ApiError(413, null);
         angel = mergeAngel(await api.addPhoto(angel.id, file));
         onPhotosChanged(angel);
@@ -169,6 +169,40 @@ export function createEditDialog({ onSaved, onPhotosChanged }) {
     },
     close() {
       if (dialog.open) dialog.close();
+    },
+  };
+}
+
+// Replaces window.confirm, whose buttons are worded by the browser. Cancel has the focus first.
+export function createConfirmDialog() {
+  const dialog = $('#confirm-dialog');
+  const text = $('#confirm-text');
+  const ok = $('#confirm-ok');
+  const cancel = $('#confirm-cancel');
+  let settle = null;
+
+  const finish = (answer) => {
+    const done = settle;
+    settle = null;
+    if (dialog.open) dialog.close();
+    done?.(answer);
+  };
+  ok.addEventListener('click', () => finish(true));
+  cancel.addEventListener('click', () => finish(false));
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    finish(false);
+  });
+
+  return {
+    ask(message, confirmLabel) {
+      text.textContent = message;
+      ok.textContent = confirmLabel;
+      return new Promise((resolve) => {
+        settle = resolve;
+        dialog.showModal();
+        cancel.focus();
+      });
     },
   };
 }

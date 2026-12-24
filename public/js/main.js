@@ -1,23 +1,25 @@
 import { api, hooks, messageFor } from './api.js';
 import { startBackground } from './background.js';
-import { createEditDialog, createLoginDialog } from './dialogs.js';
+import { createConfirmDialog, createEditDialog, createLoginDialog } from './dialogs.js';
 import { countText, uniqueValues } from './filter.js';
 import { createAddForm, createFindPanel } from './forms.js';
 import { createGallery } from './gallery.js';
 import { removeAngel, state } from './state.js';
 import { createPicker } from './picker.js';
 import { createViewer } from './viewer.js';
-import { $, h, initDropdowns, replaceChildren } from './util.js';
+import { $, h, initDropdowns, localizeValidation, replaceChildren, showFileNames } from './util.js';
 
-const DELETE_PROMPT = 'Delete this angel? All of its photos will be removed as well.';
-const SESSION_ENDED = 'Your session has ended. Please log in again.';
+const DELETE_PROMPT = 'Usunąć tego anioła? Wszystkie jego zdjęcia również zostaną usunięte.';
+const SESSION_ENDED = 'Twoja sesja wygasła. Zaloguj się ponownie.';
 
 let gallery;
 let viewer;
 let loginDialog;
+let confirmDialog;
 let editDialog;
 let findPanel;
 const pickers = [];
+const NOUNS = { color: 'kolor', material: 'materiał', kind: 'rodzaj' };
 
 // ---- page state shown next to the grid ----
 
@@ -40,11 +42,11 @@ function refreshView() {
   const empty = $('#empty');
   const clearButton = $('#empty-clear');
   if (total === 0) {
-    $('#empty-text').textContent = state.user ? 'The gallery is empty. Add the first angel above.' : 'The gallery is empty.';
+    $('#empty-text').textContent = state.user ? 'Galeria jest pusta. Dodaj pierwszego anioła powyżej.' : 'Galeria jest pusta.';
     clearButton.hidden = true;
     empty.hidden = false;
   } else if (shown === 0) {
-    $('#empty-text').textContent = 'No angel matches these filters.';
+    $('#empty-text').textContent = 'Żaden anioł nie pasuje do tych filtrów.';
     clearButton.hidden = false;
     empty.hidden = false;
   } else {
@@ -81,10 +83,10 @@ function renderAuth() {
     $('#authbar'),
     state.user
       ? [
-          h('span', { class: 'who' }, 'Signed in as ', h('strong', {}, state.user)),
-          h('button', { type: 'button', class: 'btn btn-small', onclick: logOut }, 'Log out'),
+          h('span', { class: 'who' }, 'Zalogowano jako ', h('strong', {}, state.user)),
+          h('button', { type: 'button', class: 'btn btn-small', onclick: logOut }, 'Wyloguj się'),
         ]
-      : h('button', { type: 'button', class: 'btn btn-small', onclick: () => loginDialog.open() }, 'Log in'),
+      : h('button', { type: 'button', class: 'btn btn-small', onclick: () => loginDialog.open() }, 'Zaloguj się'),
   );
   $('#add-panel').hidden = !state.user;
   $('#login-hint').hidden = !!state.user;
@@ -105,7 +107,7 @@ hooks.onSessionLost = () => {
 // ---- actions ----
 
 async function deleteAngel(angel) {
-  if (!window.confirm(DELETE_PROMPT)) return;
+  if (!(await confirmDialog.ask(DELETE_PROMPT, 'Usuń'))) return;
   try {
     await api.remove(angel.id);
     removeAngel(angel.id);
@@ -118,22 +120,36 @@ async function deleteAngel(angel) {
 
 function buildTitle() {
   const letters = $('#title-letters');
-  const text = letters.textContent;
-  replaceChildren(
-    letters,
-    [...text].map((char, index) => {
-      const span = h('span', { class: 'ch' }, char === ' ' ? ' ' : char);
-      span.style.setProperty('--i', index);
-      return span;
-    }),
-  );
+  const words = letters.textContent.split(' ');
+  let index = 0;
+  const nodes = [];
+  words.forEach((word, i) => {
+    if (i > 0) nodes.push(' ');
+    nodes.push(
+      h(
+        'span',
+        { class: 'word' },
+        [...word].map((char) => {
+          const span = h('span', { class: 'ch' }, char);
+          span.style.setProperty('--i', index);
+          index += 1;
+          return span;
+        }),
+      ),
+    );
+    index += 1;
+  });
+  replaceChildren(letters, nodes);
 }
 
 async function boot() {
   buildTitle();
+  localizeValidation();
+  showFileNames($('#add-files'), $('#add-files-names'));
+  confirmDialog = createConfirmDialog();
   for (const field of ['color', 'material', 'kind']) {
-    for (const [prefix, empty] of [['add', 'None'], ['find', 'Any'], ['edit', 'None']]) {
-      const picker = createPicker($(`#${prefix}-${field}`), { labelId: `${prefix}-${field}-label`, empty, noun: field });
+    for (const [prefix, empty] of [['add', 'Brak'], ['find', 'Dowolny'], ['edit', 'Brak']]) {
+      const picker = createPicker($(`#${prefix}-${field}`), { labelId: `${prefix}-${field}-label`, empty, noun: NOUNS[field] });
       pickers.push({ field, picker });
     }
   }

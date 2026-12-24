@@ -81,3 +81,33 @@ export function nextFrame() {
 export function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+// The browser words its own validation bubbles in its own language. These replace them.
+function validationText(el) {
+  const v = el.validity;
+  if (v.valueMissing) return el.type === 'file' ? 'Wybierz plik.' : 'Uzupełnij to pole.';
+  if (v.rangeUnderflow) return `Wartość musi wynosić co najmniej ${el.min}.`;
+  if (v.stepMismatch || v.badInput) return 'Wpisz poprawną liczbę całkowitą.';
+  return 'Wpisz poprawną wartość.';
+}
+
+export function localizeValidation() {
+  // 'invalid' does not bubble, so it is caught on the way down.
+  document.addEventListener('invalid', (event) => event.target.setCustomValidity?.(validationText(event.target)), true);
+  const clear = (event) => event.target.setCustomValidity?.('');
+  document.addEventListener('input', clear, true);
+  document.addEventListener('change', clear, true);
+  document.addEventListener('reset', (event) => setTimeout(() => {
+    for (const control of event.target.elements) control.setCustomValidity?.('');
+  }), true);
+}
+
+// "No file chosen" in the visitor's words instead of the browser's.
+export function showFileNames(input, label) {
+  const update = () => {
+    const files = [...input.files];
+    label.textContent = !files.length ? 'Nie wybrano plików' : files.length === 1 ? files[0].name : `Wybrano plików: ${files.length}`;
+  };
+  input.addEventListener('change', update);
+  input.form?.addEventListener('reset', () => setTimeout(update));
+}
