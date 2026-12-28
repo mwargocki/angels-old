@@ -14,7 +14,7 @@ Strona internetowa **„Galeria aniołów”** prezentująca kolekcję **figurek
 ## 2. Role
 | Rola | Może | Nie może |
 |---|---|---|
-| **Gość** | przeglądać, wyszukiwać, otwierać podgląd pełnoekranowy, obracać zdjęcia | cokolwiek zmieniać |
+| **Gość** | przeglądać, wyszukiwać, otwierać podgląd pełnoekranowy, obracać zdjęcia w podglądzie | cokolwiek zmieniać |
 | **Zalogowany** | wszystko co gość + dodawać figurki i zdjęcia, edytować właściwości, kasować figurki i zdjęcia | zarządzać kontami użytkowników (konta konfiguruje operator, sekcja 9) |
 
 Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurki.
@@ -33,10 +33,10 @@ Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurk
 ## 4. Wymagania funkcjonalne
 
 ### FR-1. Przeglądanie galerii
-- Strona galerii jest pod adresem **`/`** i jest publiczna.
+- Strona galerii jest pod adresem **`/`** (oraz pod `/angels`, patrz sekcja 16.3) i jest publiczna.
 - Karty figurek w siatce (rozmiar kart dopasowuje się do szerokości okna). Każda karta: **okładka (pierwsze zdjęcie)**, **wysokość** (np. „180 cm”), **kolor** (przy kilku kolorach każdy z własną próbką), **materiał** i **rodzaj** (tylko jeśli ustawiony).
 - Gdy nie ma żadnych figurek: komunikat „Galeria jest pusta. Dodaj pierwszego anioła powyżej.” (dla gościa wystarczy neutralny komunikat bez „above”).
-- Dane ładują się po wejściu na stronę. Karty pojawiają się z animacją (sekcja 7).
+- Dane ładują się po wejściu na stronę. Karty pojawiają się z animacją (sekcja 7). Gdy dane nie dadzą się wczytać, u dołu ekranu pojawia się na kilka sekund komunikat o błędzie (taki sam ogólny komunikat jak przy innych błędach).
 
 ### FR-2. Wyszukiwanie (dla wszystkich)
 Panel „Znajdź anioły” z polami w kolejności: **wysokość od (cm)**, **wysokość do (cm)**, **kolor**, **materiał**, **rodzaj**, przycisk „Wyczyść”. Ta sama kolejność (wysokość, kolor, materiał, rodzaj) obowiązuje w formularzach dodawania i edycji (decyzja właściciela, 2026-12-24).
@@ -62,39 +62,39 @@ Panel „Znajdź anioły” z polami w kolejności: **wysokość od (cm)**, **wy
 - Figurka ma **od 1 do 12 zdjęć**, uporządkowanych w **kolejności dodania**, która jest kolejnością obrotu (od frontu dookoła). Pierwsze zdjęcie to okładka. **Zdjęcia nie mają opisów**, liczy się tylko kolejność.
 - **Obracanie przeciąganiem w poziomie (tylko w podglądzie):** przeciągnięcie przez szerokość zdjęcia = jeden pełny obrót przez wszystkie zdjęcia. Przeciągnięcie w lewo pokazuje następne zdjęcie, w prawo poprzednie, z zawijaniem. Ruch mniejszy niż ok. 6 px to zwykłe kliknięcie. Na ekranach dotykowych poziome przeciąganie obraca, a pionowe przewija stronę. *(Kliknięcie kończące przeciąganie nie zamyka podglądu.)*
 - **Na karcie w galerii zdjęć nie da się obracać** (zmiana właściciela, 2026-12-23): karta zawsze pokazuje okładkę, a przeciąganie i klawisze ← → nic na niej nie robią. Odznaka w rogu „⟲ 4” (liczba zdjęć) jest widoczna tylko przy więcej niż jednym zdjęciu. Obracanie jest dostępne wyłącznie w podglądzie.
-- **W podglądzie:** obracanie przeciąganiem, przyciskami „↺” i „↻”, **kropkami** (jedna na zdjęcie, klik = to zdjęcie, aktywna wyróżniona), przyciskiem **autoobrotu** (play/pauza, ok. 0,7 s na zdjęcie, zatrzymuje się po ręcznym obrocie i przy zamknięciu/zmianie figurki), napis „Widok 2 / 4”. Klawisze ← → obracają; przy figurce z jednym zdjęciem ← → przechodzą między figurkami.
+- **W podglądzie:** obracanie przeciąganiem, przyciskami „↺” i „↻”, **kropkami** (jedna na zdjęcie, klik = to zdjęcie, aktywna wyróżniona), przyciskiem **autoobrotu** (play/pauza, ok. 0,7 s na zdjęcie, zatrzymuje się po ręcznym obrocie i przy zamknięciu/zmianie figurki), napis „Widok 2 / 4”. Klawisze ← → obracają; przy figurce z jednym zdjęciem ← → przechodzą między figurkami, a kontrolki obrotu (↺ ↻, kropki, autoobrót, napis „Widok”) są ukryte.
 - **Ciągłość:** podgląd zawsze startuje od okładki (także po przejściu do innej figurki). Karta nie zmienia zdjęcia po zamknięciu podglądu: zdjęcie wraca na kartę jako okładka.
 - Wszystkie zdjęcia figurki ładują się z wyprzedzeniem przy pierwszej interakcji, żeby obrót w podglądzie nie migotał (ładowanie rusza po najechaniu na kartę, jej wybraniu klawiaturą lub otwarciu podglądu).
 
 ### FR-5. Logowanie i wylogowanie
 - Gość widzi przycisk „Zaloguj się” w nagłówku. *(Podpowiedź „Każdy może przeglądać i wyszukiwać…” oraz podtytuł strony usunął właściciel, 2026-12-24.)*
-- Okno logowania: nazwa użytkownika i hasło, „Zaloguj się”/„Anuluj”. Komunikaty błędów: „Błędna nazwa użytkownika lub hasło.” (zarówno dla złego hasła, jak i nieznanego użytkownika), „Zbyt wiele prób. Spróbuj ponownie za kilka minut.” przy ograniczeniu prób, ogólny komunikat przy innych błędach.
+- Okno logowania: nazwa użytkownika i hasło, „Zaloguj się”/„Anuluj” (Esc też zamyka okno; Enter wysyła formularz). Po nieudanej próbie pole hasła jest czyszczone i dostaje fokus, a podczas sprawdzania ponowne wysłanie jest ignorowane. Puste pola są zgłaszane polskim komunikatem walidacji. Komunikaty błędów: „Błędna nazwa użytkownika lub hasło.” (zarówno dla złego hasła, jak i nieznanego użytkownika), „Zbyt wiele prób. Spróbuj ponownie za kilka minut.” przy ograniczeniu prób, ogólny komunikat przy innych błędach.
 - Po zalogowaniu: napis „Zalogowano jako <login>”, przycisk „Wyloguj się”, **pojawiają się** panel dodawania oraz przyciski „Edytuj” i „Usuń” na kartach. Dla gościa tych elementów **nie ma** (to tylko wygoda; serwer i tak odmawia, sekcja 6).
 - **Wygaśnięcie sesji:** gdy żądanie zmiany zostanie odrzucone z powodu braku sesji, strona wraca do widoku gościa i otwiera okno logowania z komunikatem „Twoja sesja wygasła. Zaloguj się ponownie.”
 - Sesja wygasa po **30 minutach nieaktywności** i kończy się po wylogowaniu.
 
 ### FR-6. Dodawanie figurki (zalogowany)
 - Formularz „Dodaj anioła”: pole **zdjęć** (można wybrać **kilka plików naraz**, do 12, w kolejności obrotu; podpowiedź „Do 12. Wybierz je w kolejności obrotu: przód, bok, tył, drugi bok… Pierwsze jest okładką.”), **wysokość (cm)**, **kolor**, **materiał** i **rodzaj** (opcjonalny) jako listy z polami wyboru i własnymi nazwami (podpowiedzi „Zaznacz kolory albo wpisz własny i naciśnij Enter.”, „Zaznacz materiały albo wpisz własny i naciśnij Enter.”, „Opcjonalnie. Zaznacz rodzaje albo wpisz własny i naciśnij Enter.”), przycisk „Dodaj”.
-- Walidacja i reguły danych: sekcja 5. Wybranie więcej niż 12 plików: komunikat „Wybierz najwyżej 12 zdjęć.”.
+- Walidacja i reguły danych: sekcja 5. Wybranie więcej niż 12 plików: komunikat „Wybierz najwyżej 12 zdjęć.”. **Przed wysłaniem sprawdzane są wszystkie pliki** (dozwolony typ, niepusty, do limitu rozmiaru), żeby zły plik nie zostawił na serwerze niepełnej figurki. Pole zdjęć to własny przycisk „Wybierz pliki” z napisem „Nie wybrano plików” / nazwą pliku / „Wybrano plików: N”; pole puste jest zgłaszane komunikatem „Wybierz plik.”. Podczas wysyłania przycisk „Dodaj” jest wyłączony, a postęp pokazuje „Wysyłanie N / M…”.
 - Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei. Jeśli któreś kolejne zdjęcie się nie powiedzie, figurka zostaje i pokazany jest komunikat „Anioł został dodany, ale zdjęcie N nie powiodło się: …”.
 - Po dodaniu: formularz się czyści, nowa karta **„zlatuje z nieba”** z rozbłyskiem i iskrzeniem, strona przewija się do niej.
 
 ### FR-7. Edycja właściwości (zalogowany)
-- Przycisk „Edytuj” na karcie otwiera okno „Edytuj właściwości” z wysokością, kolorem, materiałem i rodzajem. „Zapisz”/„Anuluj”.
+- Przycisk „Edytuj” na karcie otwiera okno „Edytuj właściwości” z wysokością, kolorem, materiałem i rodzajem. „Zapisz”/„Anuluj” (Esc działa jak „Anuluj”). Po udanym zapisie okno się zamyka, po błędzie zostaje otwarte z komunikatem, a w trakcie zapisu lub operacji na zdjęciach przycisk „Zapisz”, usuwanie zdjęć i pole dodawania zdjęć są zablokowane.
 - Po zapisie karta pulsuje, wartość wysokości „przeskakuje” na nową, krótkie iskrzenie. Figurka, która przestała pasować do filtra, płynnie znika.
 
 ### FR-8. Zarządzanie zdjęciami figurki (zalogowany)
 - W oknie edycji sekcja „Zdjęcia” z licznikiem „4 / 12”: **miniatury z numerami**, przy każdej przycisk „×” (usuń), pole „Dodaj zdjęcia” (wiele plików naraz). Zmiany działają **od razu** (bez „Zapisz”).
 - **Nie można usunąć ostatniego zdjęcia** (przycisku „×” wtedy nie ma). Nie można przekroczyć 12 zdjęć (pole wyłączone; nadmiar wybrany z dysku jest pominięty z informacją „Pominięte zdjęcia: N. Limit to 12.”).
 - Dodane zdjęcia trafiają **na koniec** kolejności. Zmiana kolejności nie jest wymagana (sekcja 12).
-- Postęp: „Wysyłanie 2 / 5…”.
+- Postęp: „Wysyłanie 2 / 5…”. Plik ponad limit rozmiaru nie jest wysyłany, a użytkownik dostaje ogólny komunikat z „HTTP 413”. Gdy jedno zdjęcie się nie powiedzie, kolejne nie są wysyłane, a dotychczas dodane zostają.
 
 ### FR-9. Kasowanie figurki (zalogowany)
-- Przycisk „Usuń” → potwierdzenie „Usunąć tego anioła? Wszystkie jego zdjęcia również zostaną usunięte.” → karta „ulatuje” z iskrami, figurka i wszystkie jej pliki są usunięte.
+- Przycisk „Usuń” → potwierdzenie w **własnym oknie** (nie `window.confirm`) „Usunąć tego anioła? Wszystkie jego zdjęcia również zostaną usunięte.” z przyciskami „Anuluj” (ma fokus na starcie) i „Usuń”; Esc anuluje → karta „ulatuje” z iskrami, figurka i wszystkie jej pliki są usunięte. Gdy kasowanie się nie powiedzie, u dołu ekranu pojawia się komunikat o błędzie, a karta zostaje.
 
 ### FR-10. Trwałość i dane startowe
 - Wszystko, co dodane lub zmienione, przeżywa restart (sekcja 3).
-- **Przy pierwszym uruchomieniu** (puste dane) pojawia się 6 figurek startowych (sekcja 10), edytowalnych i usuwalnych jak własne. Dane startowe nie pojawiają się ponownie po ich skasowaniu.
+- **Przy pierwszym uruchomieniu** (puste dane) pojawia się 6 figurek startowych (sekcja 10), edytowalnych i usuwalnych jak własne. Dane startowe nie pojawiają się ponownie po ich skasowaniu (zapamiętuje to flaga w bazie). Starsze bazy danych są przy starcie automatycznie uzupełniane o nowe pola (sekcja 16.3, punkt 15), bez utraty danych.
 
 ## 5. Reguły danych
 | Pole | Reguła |
@@ -119,7 +119,9 @@ Panel „Znajdź anioły” z polami w kolejności: **wysokość od (cm)**, **wy
 9. **Wstrzykiwanie treści:** wszystko, co wpisze użytkownik (kolor, materiał, login), wyświetlaj jako **tekst**, nigdy jako HTML. Kolor jako próbkę pokaż tylko, jeśli jest poprawnym kolorem CSS albo znaną polską nazwą koloru (próbka pochodzi ze słownika w kodzie, nie z tekstu użytkownika).
 10. **Konta i sekrety:** żadnych domyślnych kont ani haseł w repozytorium. Konta definiuje operator **poza repozytorium** (sekcja 9). Katalog danych nie może być serwowany bezpośrednio.
 11. **Limity żądań:** maksymalny rozmiar żądania zgodny z 5 MB na plik; zbyt duży plik = odmowa (HTTP 413 lub odpowiednik).
-12. Komunikaty błędów pokazywane użytkownikowi są **ogólne** (bez szczegółów technicznych). Specjalnych kodów błędów aplikacja nie musi definiować; wystarczą odpowiednie statusy HTTP.
+12. **Nagłówki odpowiedzi:** strona z `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`, `frame-ancestors 'none'`), wszystkie odpowiedzi z `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` i `X-Frame-Options: DENY`; odpowiedzi API z `Cache-Control: no-store`. Pliki strony serwowane z `no-cache` i walidacją (ETag), zdjęcia z `Cache-Control: public, max-age=31536000, immutable` i ETag (odpowiedź 304).
+13. **Rozpoznawanie typu zdjęcia po zawartości:** typ (PNG, JPEG, GIF, WebP, SVG) jest odczytywany z początku pliku i **musi zgadzać się** z deklarowanym `Content-Type`; plik z innym typem niż zadeklarowany jest odrzucany (415). Plik jest zapisywany strumieniowo do katalogu roboczego i dopiero po przejściu kontroli trafia do `images/`. Po odrzuceniu zbyt dużego pliku serwer dokańcza odczyt (do 64 MB), żeby klient dostał 413, a nie zerwane połączenie.
+14. Komunikaty błędów pokazywane użytkownikowi są **ogólne** (bez szczegółów technicznych). Specjalnych kodów błędów aplikacja nie musi definiować; wystarczą odpowiednie statusy HTTP.
 
 ## 7. Wygląd i animacje (efekt „wow”)
 Motyw **ciemny, „niebiański”**: granatowo-fioletowe tło, złote akcenty, szeryfowa czcionka systemowa, szklane panele (rozmycie tła), zaokrąglone karty. Wszystko bez zewnętrznych zasobów.
@@ -136,13 +138,30 @@ Motyw **ciemny, „niebiański”**: granatowo-fioletowe tło, złote akcenty, s
 3. Panel „Znajdź anioły” (wszyscy) z licznikiem.
 4. Siatka kart; komunikaty „pusta galeria” i „brak wyników”.
 5. Stopka: pusta, tekst usunął właściciel (2026-12-24).
-   Okna: „Edytuj właściwości”, podgląd pełnoekranowy, „Zaloguj się”.
+   Okna: „Edytuj właściwości”, podgląd pełnoekranowy, „Zaloguj się”, potwierdzenie kasowania („Potwierdź”). Komunikat o błędzie (toast) pojawia się u dołu ekranu na ok. 6 sekund.
 
 ## 9. Operacje i konfiguracja
 - **Konta użytkowników** definiuje operator w konfiguracji **poza repozytorium** (plik lub zmienne środowiskowe): lista par login + hash hasła. Login rozróżnia wielkość liter. Zmiany kont mogą wymagać restartu. **Brak samodzielnej rejestracji** i brak ekranu zarządzania kontami (sekcja 12).
 - Dołącz **proste narzędzie lub polecenie do wygenerowania hasha hasła** (hasło wpisywane w ukrytym prompcie) i opisz je w README.
 - Bez skonfigurowanych kont nikt się nie zaloguje, a galeria jest tylko do odczytu.
-- Konfigurowalne: katalog danych, port, limit rozmiaru zdjęcia, czas sesji.
+- **Konfiguracja** wyłącznie przez zmienne środowiskowe:
+
+| Zmienna | Domyślnie | Znaczenie |
+|---|---|---|
+| `PORT` | `3000` | port |
+| `HOST` | `127.0.0.1` | adres nasłuchu (w kontenerze `0.0.0.0`) |
+| `DATA_DIR` | `./data` | katalog danych |
+| `MAX_PHOTO_MB` | `5` | limit rozmiaru jednego zdjęcia |
+| `SESSION_MINUTES` | `30` | czas sesji (bezczynność) |
+| `COOKIE_SECURE` | `false` | ciasteczko sesji zawsze z `Secure` |
+| `TRUST_PROXY` | `false` | adres klienta i protokół z nagłówków proxy |
+| `USERS_FILE` | – | plik z kontami (`login:hash`, jedna para na linię, `#` zaczyna komentarz) |
+| `ANGELS_USERS` | – | konta wprost (pary `login:hash` oddzielone spacją lub przecinkiem); wpisy z `USERS_FILE` mają pierwszeństwo |
+
+- **Układ katalogu danych:** `angels.db` (SQLite: figurki, kolejność zdjęć, flaga danych startowych), `images/` (pliki zdjęć nazwane losowym identyfikatorem, nigdy nadpisywane) i `tmp/` (pliki robocze uploadu, czyszczone przy starcie).
+- **Uruchomienie:** `npm start`. Przy starcie serwer wypisuje adres, czas gotowości, katalog danych i liczbę kont, a **ostrzega, gdy nie ma żadnego konta** (galeria tylko do odczytu). Przy `SIGINT`/`SIGTERM` zamyka serwer i bazę. Przy starcie: tworzy katalog danych, czyści `tmp/`, dodaje dane startowe (tylko za pierwszym razem) i uzupełnia starszy schemat bazy.
+- **Polecenia:** `npm run hash-password -- <login>` (ukryty prompt albo hasło ze standardowego wejścia; wypisuje linię `login:hash`), `npm test`, `npm run check`, `npm run e2e` (scenariusz z sekcji 13 w Chrome), `npm run measure` (czas startu i pamięć).
+- **Wdrożenie:** brak `Dockerfile` (patrz 16.3, punkt 9). Aplikacja to jeden proces Node ≥ 22.13 za proxy z HTTPS, z jednym katalogiem danych.
 - **Kopia zapasowa** = skopiowanie katalogu danych (opisz w README). **Nie uruchamiaj dwóch instancji na jednym katalogu danych.**
 - **HTTPS:** aplikacja ma działać za proxy z HTTPS; opisz konfigurację ciasteczka `Secure` i zaufanego proxy.
 
@@ -156,7 +175,7 @@ Rysunki w stylu wektorowym (proste ilustracje: biała postać ze skrzydłami, au
 | Płomień | 175 cm | red | glass |
 | Miecz | 200 cm | silver | marble |
 | Harfa (mały cherubin) | 60 cm | pink | plaster |
-Obrazy zrób jako własne proste ilustracje SVG (lub, jeśli właściciel dostarczy, użyj jego plików).
+Obrazy zrób jako własne proste ilustracje SVG (lub, jeśli właściciel dostarczy, użyj jego plików). **W implementacji każda figurka startowa ma 3 zdjęcia** (przód, bok, tył), żeby od razu było co obracać w podglądzie.
 
 ## 11. Teksty interfejsu (polskie, do użycia dosłownie lub z drobnymi zmianami)
 Tytuł „Galeria aniołów”; „Dodaj anioła”, „Zdjęcia”, „Wybierz pliki”, „Nie wybrano plików”, „Wysokość (cm)”, „Kolor”, „Materiał”, „Rodzaj”, „Dodaj”, „Zaznacz kolory albo wpisz własny i naciśnij Enter.”, „Zaznacz materiały albo wpisz własny i naciśnij Enter.”, „Opcjonalnie. Zaznacz rodzaje albo wpisz własny i naciśnij Enter.”, „Filtruj lub dodaj”, „Na razie nic. Wpisz nazwę i naciśnij Enter.”, „Brak” (pusta lista w formularzach), „Dowolny” (pusta lista w wyszukiwarce); „Znajdź anioły”, „Wysokość od (cm)”, „Wysokość do (cm)”, „Wyczyść”, „Wyświetlono X z Y”, „Żaden anioł nie pasuje do tych filtrów.”, „Wyczyść filtry”, „Zaznaczasz kilka wartości na liście? Wszystkie muszą pasować.”; „Edytuj właściwości”, „Zapisz”, „Anuluj”, „Edytuj”, „Usuń”, „Potwierdź”; „Zaloguj się”, „Wyloguj się”, „Zalogowano jako …”, „Nazwa użytkownika”, „Hasło”; „Nieobsługiwany typ obrazu. Użyj PNG, JPEG, GIF, WebP lub SVG.”, „Anioł może mieć najwyżej 12 zdjęć.”, „Anioł musi mieć co najmniej jedno zdjęcie.”, „Błędna nazwa użytkownika lub hasło.”, „Zbyt wiele prób. Spróbuj ponownie za kilka minut.”, „Twoja sesja wygasła. Zaloguj się ponownie.”, „Coś poszło nie tak (HTTP NNN). Sprawdź wartości i spróbuj ponownie.”, „Wartość musi wynosić co najmniej 1.”, „Uzupełnij to pole.”, „Wybierz plik.”
@@ -167,11 +186,11 @@ Rejestracja i zarządzanie użytkownikami z poziomu strony; role i uprawnienia p
 
 ## 13. Scenariusz akceptacyjny (wykonaj i zdaj raport)
 Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem danych** (nigdy na cudzych danych). Skonfiguruj jedno konto testowe.
-1. Wejście na `/angels` jako gość: widać 6 figurek startowych z wysokością, kolorem i materiałem; **brak** panelu dodawania i przycisków Edit/Delete; widać „Zaloguj się”.
+1. Wejście na `/angels` jako gość: widać 6 figurek startowych z wysokością, kolorem i materiałem; **brak** panelu dodawania i przycisków „Edytuj”/„Usuń”; widać „Zaloguj się”. Ta sama strona jest dostępna pod `/` i `/angels`.
 2. Wyszukiwanie jako gość: materiał „wood” → 1 wynik; kolor „BLUE” → 1; wysokość od 170 do 180 → 3; od 180 do 170 → 0 z informacją; „Wyczyść” → 6. Granice włączające (170 i 180 pasują).
 3. Próba zmiany jako gość (bezpośrednie żądanie DELETE/POST/PUT) → odmowa 401 bez zmiany danych.
 4. Zły login → „Błędna nazwa użytkownika lub hasło.” Pięć błędnych prób → szósta, nawet z dobrym hasłem → komunikat o zbyt wielu próbach.
-5. Poprawne logowanie → „Zalogowano jako …”, pojawia się panel dodawania i przyciski Edit/Delete.
+5. Poprawne logowanie → „Zalogowano jako …”, pojawia się panel dodawania i przyciski „Edytuj”/„Usuń”.
 6. Dodaj figurkę z **4 zdjęciami naraz** (wysokość 20, „gold”, „wood”): nowa karta z odznaką „⟲ 4”, animacja „zlatuje”, przewinięcie do niej.
 7. Karta w galerii **nie obraca zdjęć**: klawisz → na karcie i przeciągnięcie jej zdjęcia nie zmieniają go (cały czas okładka, odznaka „⟲ 4”).
 8. Podgląd: otwiera się od okładki („Widok 1 / 4”); „Widok x / 4”, 4 kropki, ↺ ↻, kropka wybiera zdjęcie, ← → obracają i zawijają, Shift+→ przechodzi do innej figurki (pasującej do filtra), autoobrót przechodzi zdjęcia i zatrzymuje się po ręcznym obrocie; przeciągnięcie zdjęcia w podglądzie (ok. 30% szerokości) obraca je i nie zamyka podglądu, a drobny ruch (<6 px) nie obraca; zamknięcie przyciskiem, Esc i kliknięciem w tło; karta nadal pokazuje okładkę.
@@ -232,10 +251,12 @@ Właściciel ma dane z poprzedniej aplikacji w katalogu: plik indeksu **`angels.
 `{ "id": "<uuid>", "height": <int>, "color": "<tekst>", "material": "<tekst>", "images": [ { "id": "<uuid>", "file": "<nazwa pliku w katalogu>", "type": "<typ MIME>" } ] }`,
 gdzie kolejność w `images` to kolejność obrotu. Starszy format używał zamiast `images` pól `imageFile` i `imageType` (jedno zdjęcie), które należy zamienić na listę jednoelementową. Hasła użytkowników miały format `pbkdf2-sha256$<iteracje>$<sól Base64>$<klucz Base64>` (PBKDF2-HMAC-SHA256, klucz 32 B). Jeśli wybrany stack to ułatwia, zachowaj zgodność z tym formatem lub napisz jednorazowy import. **Pracuj na kopii danych.**
 
-## 16. Status realizacji i decyzje (stan na 2026-12-23)
+## 16. Status realizacji i decyzje (stan na 2026-12-28)
 
 ### 16.1 Co jest zrobione
 Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymagania bezpieczeństwa (sekcja 6), wygląd i animacje (sekcja 7), układ (sekcja 8) i konfiguracja (sekcja 9) są zaimplementowane. Opis uruchomienia, konfiguracji kont, kopii zapasowej i wdrożenia za proxy z HTTPS jest w `README.md`.
+
+**Testy automatyczne:** `npm test` (88 testów: reguły danych, bezpieczeństwo, uprawnienia, limity, trwałość i migracje bazy, hasła, logika wyszukiwania, kolory), `npm run check` (składnia i proste reguły formatu), CI w `.github/workflows/ci.yml`.
 
 **Scenariusz akceptacyjny (sekcja 13):** punkty 1–16 oraz 18–20 wykonane automatycznie w prawdziwym Chrome (`npm run e2e`, 210 z 210 sprawdzeń, razem z punktami 19 i 20). Punkt 17 (zasoby) zmierzony częściowo, patrz 16.4.
 
@@ -248,7 +269,7 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 1. **Zmniejszanie zdjęć i miniatury odroczone.** Wybrano „bez zmniejszania na razie”. Karty ładują oryginały (do 5 MB). Opcje na później: zmniejszanie w przeglądarce przez canvas (bez zależności, nie obejmuje SVG) albo `sharp` po stronie serwera (zależność z modułem natywnym, a prywatny rejestr npm wymaga logowania).
 2. **Lint i format:** zamiast ESLint i Prettier jest własna kontrola `npm run check` (składnia plus tabulatory, spacje końcowe, końcowy newline). Zależności deweloperskie czekają na akceptację właściciela.
 3. **Adres strony:** galeria jest pod `/` (FR-1) i dodatkowo pod `/angels` (używane w scenariuszu z sekcji 13).
-4. **Komunikaty błędów walidacji są ogólne**, zgodnie z sekcją 11 (`Something went wrong (HTTP NNN). Check the values and try again.`). Konkretniejszych komunikatów nie dodawano, bo wykraczają poza sekcję 11 (do decyzji właściciela).
+4. **Komunikaty błędów walidacji są ogólne**, zgodnie z sekcją 11 (`Coś poszło nie tak (HTTP NNN). Sprawdź wartości i spróbuj ponownie.`). Konkretniejszych komunikatów nie dodawano, bo wykraczają poza sekcję 11 (do decyzji właściciela).
 5. **Zdjęcia dodawane po jednym żądaniu na plik** (surowe ciało żądania z typem obrazu, bez multipart). Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei, co pasuje do FR-6 i do licznika „Wysyłanie 2 / 5…”.
 6. **Limit prób logowania** liczy próbę w chwili jej rozpoczęcia i zwraca ją po sukcesie, żeby równoległe zgadywanie nie omijało limitu. Żądania, które nie są poprawnym logowaniem JSON, nie zużywają limitu.
 7. **Sesje są w pamięci procesu.** Restart aplikacji wylogowuje wszystkich (dane i konta zostają).
@@ -263,6 +284,7 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 16. **Cały interfejs po polsku** (decyzja właściciela, 2026-12-24; wcześniej, zgodnie z pierwotnym PRD, angielski): strona (`lang="pl"`, tytuł „Galeria aniołów”), wszystkie napisy, komunikaty błędów, etykiety dla czytników ekranu i teksty w sekcji 11. Przy okazji zastąpiono elementy, których język ustawia przeglądarka, bo inaczej strona byłaby po polsku tylko w polskiej przeglądarce: (a) przycisk wyboru plików „Wybierz pliki” z napisem „Nie wybrano plików” / nazwą pliku / „Wybrano plików: N” (prawdziwe pole `<input type="file">` zostaje, tylko niewidoczne); (b) komunikaty walidacji formularzy („Uzupełnij to pole.”, „Wybierz plik.”, „Wartość musi wynosić co najmniej 1.”, „Wpisz poprawną liczbę całkowitą.”); (c) potwierdzenie kasowania jako własne okno z przyciskami „Anuluj” (domyślnie z fokusem) i „Usuń” zamiast `window.confirm`. Liczebniki bez odmiany: „Pominięte zdjęcia: N. Limit to 12.”, „Wybrano plików: N”, bo odmiana (1 zdjęcie, 2 zdjęcia, 5 zdjęć) wymagałaby osobnych form. Tytuł zawija się między słowami, a nie w środku („Galeria / aniołów” na telefonie). Logi serwera dla operatora i testy pozostają po angielsku/polsku jak dotąd.
 17. **Próbki koloru także dla polskich nazw** (decyzja właściciela, 2026-12-24): oprócz kolorów CSS (angielskie nazwy, #hex, rgb()) rozpoznawane są polskie nazwy w każdej odmianie (czerwony, czerwona, czerwonego…), bez polskich liter (zolty, rozowy), rzeczowniki (złoto, srebro, zieleń), odcienie „ciemno…/jasno…” (ciemnozielony, ciemny zielony, jasna niebieska) i złożenia dwubarwne („biało-czerwony” daje próbkę dwukolorową). Kolory pochodzą ze słownika w kodzie (`public/js/colors.js`), więc nic z tekstu użytkownika nie trafia do stylu. Nierozpoznana nazwa dalej nie dostaje próbki.
 18. **Nagłówek i stopka uproszczone przez właściciela** (2026-12-24): z nagłówka usunięto podtytuł i podpowiedź o logowaniu, ze stopki tekst. Kod nie odwołuje się już do usuniętych elementów.
+19. **Próby, których właściciel nie przyjął** (2026-12-24…26), niewprowadzone do kodu: (a) **zdjęcia pokazywane w całości na kartach** (`object-fit: contain` z rozmytą kopią zdjęcia w wolnych pasach, także w podglądzie i miniaturach), bo poziome zdjęcia są na kartach przycinane (`cover`): właściciel odłożył tę zmianę („na razie nie róbmy”), jest zapisana w `git stash` (`stash@{0}`, nazwa „zdjecia w calosci…”) i można ją przywrócić; (b) **nowa, jasna grafika** („powietrzny, niebiański” motyw z chmurami, promieniami światła i złotym pyłem): nie ma jej w repozytorium, więc obowiązuje ciemny motyw z sekcji 7.
 
 ### 16.4 Pomiary (sekcja 3, punkt 17 scenariusza)
 Środowisko: Node 25.4, macOS arm64, host bez limitu pamięci (`npm run measure`).
@@ -291,3 +313,23 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 - Czy zrobić commit i w jakim podziale?
 - Czy zaimportować dane z poprzedniej aplikacji (sekcja 15)?
 - Czy rodzaj ma być wymagany (dziś opcjonalny)?
+- Czy dodać `Dockerfile` i `docker-compose.yml` do wdrożenia na VPS (dziś jest tylko opis wdrożenia za proxy w README)?
+- Czy wrócić do pomysłu zdjęć pokazywanych w całości na kartach (zmiana odłożona, patrz 16.3, punkt 19)?
+
+## 17. Dodatek: kontrakt API (stan faktyczny)
+Interfejs jest wewnętrzny (używa go tylko strona), ale opisany, bo wymagania bezpieczeństwa z sekcji 6 odnoszą się do niego. Wszystkie ścieżki zaczynają się od `/api`. Odpowiedzi to JSON, a błąd ma postać `{ "error": "<kod>" }`. Identyfikatory figurek i zdjęć to UUID (inny format = 404). Sesja to ciasteczko `sid`, a token CSRF trafia w nagłówku `X-CSRF-Token`.
+
+| Metoda i ścieżka | Wymaga | Wejście | Odpowiedź |
+|---|---|---|---|
+| `GET /session` | – | – | 200 `{ user, csrfToken, limits: { maxPhotos, maxPhotoBytes } }` (`user` i `csrfToken` to `null` dla gościa) |
+| `POST /login` | – (tylko `application/json`) | `{ username, password }` | 200 `{ user, csrfToken }` + ciasteczko; 401 `invalid_credentials`; 415; 429 `rate_limited` z `Retry-After: 300` |
+| `POST /logout` | sesja, CSRF | – | 200, ciasteczko wygaszone |
+| `GET /angels` | – | – | 200 lista figurek w kolejności dodania: `{ id, height, color, material, kind, images: [{ id }] }` (kolejność `images` = kolejność obrotu) |
+| `POST /angels?height=&color=&material=&kind=` | sesja, CSRF | ciało: surowy plik obrazu, `Content-Type` = jego typ | 201 figurka (z pierwszym zdjęciem); 400 `invalid_height`/`invalid_color`/`invalid_material`/`invalid_kind`/`empty_file`; 413 `too_large`; 415 `unsupported_type` |
+| `PUT /angels/:id` | sesja, CSRF | JSON `{ height, color, material, kind }` (brak `kind` = pusty) | 200 figurka; 400 jak wyżej; 404 |
+| `DELETE /angels/:id` | sesja, CSRF | – | 204 (usuwa figurkę i pliki zdjęć); 404 |
+| `GET /angels/:id/images/:imageId` | – | – | plik zdjęcia (nagłówki z sekcji 6, punkt 12); 304; 404 dla złej pary identyfikatorów |
+| `POST /angels/:id/images` | sesja, CSRF | surowy plik obrazu | 201 figurka; 404; 409 `photo_limit`; 413; 415 |
+| `DELETE /angels/:id/images/:imageId` | sesja, CSRF | – | 200 figurka; 404; 409 `last_photo` |
+
+Pozostałe zasady: każde żądanie inne niż `GET`/`HEAD` (poza logowaniem), także na nieistniejącą ścieżkę, bez sesji kończy się **401**, a z sesją bez poprawnego tokenu **403**; dopiero potem nieznana ścieżka daje **404**, a zła metoda na istniejącej ścieżce **405**. Strona (pliki statyczne) jest serwowana z katalogu `public/`, a katalog danych nigdy.
