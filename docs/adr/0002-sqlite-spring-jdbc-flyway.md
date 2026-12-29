@@ -4,7 +4,7 @@
 
 ## Kontekst
 
-PRD wymaga jednej jednostki wdrożenia bez zewnętrznego serwera bazy i jednego katalogu danych do kopii zapasowej. Poprzednia wersja (Node) też używała SQLite, ale właściciel zdecydował, że jej dane nie są przenoszone. Właściciel zna Spring i Flyway, a Exposed odrzucił na rzecz Spring JDBC.
+PRD wymaga jednej jednostki wdrożenia bez zewnętrznego serwera bazy i jednego katalogu danych do kopii zapasowej. Właściciel zna Spring i Flyway, a Exposed odrzucił na rzecz Spring JDBC.
 
 ## Decyzja
 
@@ -16,7 +16,7 @@ PRD wymaga jednej jednostki wdrożenia bez zewnętrznego serwera bazy i jednego 
 
 ## Konsekwencje
 
-- Baza ze starej wersji aplikacji **nie** otwiera się: dane trzeba by przenieść osobnym skryptem (właściciel zrezygnował z nich 2026-12-29). Wcześniejsza wersja tej decyzji (baseline i migracja V2) została usunięta.
+- Baza utworzona poza migracjami (bez historii Flyway) **nie** otwiera się: jej dane trzeba by przenieść osobnym skryptem.
 - Jeden zapis naraz: dla tej skali bez znaczenia. Sprawdzenie limitu zdjęć i zapis są jedną transakcją, więc kolejność jest bezpieczna.
-- Przejście na Postgresa wymaga: nowej implementacji `AngelRepository`, migracji i importu danych, oraz jawnej blokady przy „sprawdź limit i zapisz” (`SELECT … FOR UPDATE`), bo w SQLite chroni to pojedynczy zapis. `ORDER BY rowid` w `JdbcAngelRepository` jest specyficzne dla SQLite i wymagałoby kolumny porządkującej.
+- Przejście na Postgresa wymaga: przepisania `AngelRepository` (to zwykła klasa; interfejs wydzielimy dopiero przy drugiej implementacji), migracji i importu danych, oraz jawnej blokady przy „sprawdź limit i zapisz” (`SELECT … FOR UPDATE`), bo w SQLite chroni to pojedynczy zapis. `ORDER BY rowid` w `AngelRepository` jest specyficzne dla SQLite i wymagałoby kolumny porządkującej.
 - Zmiana schematu to zawsze nowy plik migracji. Istniejących migracji się nie edytuje, bo Flyway porównuje ich sumy kontrolne i odmówi startu. Test `PersistenceApiTest` sprawdza, że świeża baza dostaje dokładnie V1 i że baza bez historii Flyway jest odrzucana.

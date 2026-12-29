@@ -1,6 +1,6 @@
 package dev.warus.angels.api
 
-import dev.warus.angels.auth.domain.PasswordHash
+import dev.warus.angels.model.PasswordHash
 import dev.warus.angels.support.Client
 import dev.warus.angels.support.TestServer
 import org.assertj.core.api.Assertions.assertThat

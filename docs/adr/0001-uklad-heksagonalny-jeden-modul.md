@@ -1,6 +1,6 @@
 # 0001. Pakiety według funkcji, warstwy heksagonalne, jeden moduł Gradle
 
-**Status:** przyjęta (2026-12-29)
+**Status:** układ pakietów zastąpiony przez [ADR 0006](0006-uklad-wedlug-typu-bez-zbednych-interfejsow.md); decyzja o jednym module Gradle nadal obowiązuje (2026-12-29)
 
 ## Kontekst
 

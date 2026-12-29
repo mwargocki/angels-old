@@ -8,7 +8,7 @@ Ten dokument tłumaczy, jak zbudowana jest aplikacja i dlaczego. Backend jest w 
 przeglądarka                                     jeden proces JVM (angels.jar)
 ┌──────────────────────────┐   HTTP + JSON    ┌──────────────────────────────────────────┐
 │ apps/web (React)         │ ───────────────▶ │ apps/api (Spring Boot)                   │
-│  komponenty ─ hooki      │ ◀─────────────── │  Security ─ kontrolery ─ serwisy ─ porty │
+│  komponenty ─ hooki      │ ◀─────────────── │  Security ─ kontrolery ─ serwisy ─ repozytoria │
 │  TanStack Query (cache)  │  cookie + CSRF   │  Spring JDBC ─ SQLite  + pliki zdjęć     │
 └──────────────────────────┘                  └──────────────────────────────────────────┘
 ```
@@ -29,30 +29,34 @@ Moduł Gradle jest jeden, bo aplikacja ma ok. 10 endpointów i trzy tabele. Podz
 
 ## Backend (`apps/api`)
 
-Pakiet bazowy `dev.warus.angels`. Kod jest podzielony **według funkcji**, a wewnątrz funkcji na warstwy (architektura heksagonalna):
+Pakiet bazowy `dev.warus.angels`. Kod jest podzielony **według typu klasy**, jak w typowej aplikacji Spring:
 
 ```
-angel/   image/   auth/             funkcje
-  domain/                           reguły i typy, bez Springa i bez JDBC
-  application/                      przypadki użycia (serwisy) i porty (interfejsy)
-  adapter/web|persistence|storage|security    kontrolery, JDBC, dysk, Spring Security
-seed/                               dane startowe
-config/                             właściwości, DataSource, filtry, log startowy
-common/                             AppException, obsługa błędów, identyfikatory
+controller/   kontrolery REST (figurki, zdjęcia, sesja i logowanie, strona)
+dto/          kształty odpowiedzi API
+service/      logika: AngelService, LoginService, UploadReceiver, LoginRateLimiter, SeedRunner
+repository/   dostęp do bazy: AngelRepository, SeedStateRepository
+model/        typy i reguły danych: Angel, AngelFields, ImageType, UserAccounts, PasswordHash
+storage/      pliki zdjęć na dysku: ImageStorage
+security/     Spring Security, ciasteczko sesji, nagłówki odpowiedzi
+config/       właściwości, DataSource, filtry, log startowy
+exception/    AppException i obsługa błędów
+util/         ClientIpResolver, requireUuid, JsonErrors
+cli/          polecenie --hash-password
 ```
 
-Zasada zależności: `adapter → application → domain`. Domena nie zna Springa ani JDBC; serwisy aplikacji używają Springa tylko jako infrastruktury (`@Service`, transakcje). Zasady nie pilnuje test architektury (patrz ADR 0001), tylko konwencja i przegląd kodu.
+Zależności idą z góry na dół: kontrolery wołają serwisy, serwisy repozytoria i `storage`, a wszyscy korzystają z `model`. Klasy w `model` nie zależą od Springa ani JDBC. Nie ma interfejsów z jedną implementacją (`AngelRepository` i `ImageStorage` to zwykłe klasy): interfejs wydzielimy, gdy pojawi się druga implementacja albo potrzeba mocka (patrz ADR 0006). Zasady nie pilnuje test architektury (patrz ADR 0001), tylko konwencja i przegląd kodu.
 
-| Pojęcie             | W tym projekcie                                                      | Gdzie                                    |
-| ------------------- | -------------------------------------------------------------------- | ---------------------------------------- |
-| reguły danych       | `AngelFields.parse` (wysokość > 0, tekst ≤ 50 znaków)                | `angel/domain/Angel.kt`                  |
-| przypadki użycia    | `AngelService` (limit 12 zdjęć, nie usuwaj ostatniego)               | `angel/application`                      |
-| port                | `AngelRepository`, `ImageStorage` (interfejsy)                       | `angel/application`, `image/application` |
-| adapter persistence | `JdbcAngelRepository` (`JdbcClient`, ręczny SQL)                     | `angel/adapter/persistence`              |
-| adapter web         | `AngelController`, `ImageController`, `AuthController`               | `*/adapter/web`                          |
-| błędy               | `AppException` (sealed) → `ApiExceptionHandler` → `{ "error": kod }` | `common`                                 |
-| migracje            | Flyway: `V1__create_schema.sql`                                      | `resources/db/migration`                 |
-| konfiguracja        | `AngelsProperties` ze zmiennych środowiskowych (`application.yml`)   | `config`                                 |
+| Pojęcie       | W tym projekcie                                                      | Gdzie                    |
+| ------------- | -------------------------------------------------------------------- | ------------------------ |
+| reguły danych | `AngelFields.parse` (wysokość > 0, tekst ≤ 50 znaków)                | `model/Angel.kt`         |
+| logika        | `AngelService` (limit 12 zdjęć, nie usuwaj ostatniego)               | `service`                |
+| baza          | `AngelRepository` (`JdbcClient`, ręczny SQL)                         | `repository`             |
+| pliki zdjęć   | `ImageStorage`                                                       | `storage`                |
+| API           | `AngelController`, `ImageController`, `AuthController` i ich DTO     | `controller`, `dto`      |
+| błędy         | `AppException` (sealed) → `ApiExceptionHandler` → `{ "error": kod }` | `exception`              |
+| migracje      | Flyway: `V1__create_schema.sql`                                      | `resources/db/migration` |
+| konfiguracja  | `AngelsProperties` ze zmiennych środowiskowych (`application.yml`)   | `config`                 |
 
 ### Droga żądania
 
@@ -70,7 +74,7 @@ Zdjęcie przychodzi jako **surowe ciało żądania** z typem obrazu w `Content-T
 
 - `LoginService`: limit 5 prób na 5 minut na adres (`LoginRateLimiter`: próba liczona od razu, zwracana po sukcesie), weryfikacja hasła o stałym koszcie także dla nieznanego użytkownika (hash-wabik).
 - Konta: `AuthConfig.userAccounts` łączy plik (domyślnie `DATA_DIR/users.txt`, tworzony pusty z szablonem, gdy go nie ma; jawny `USERS_FILE` musi istnieć) ze zmienną `USERS_INLINE`, a przy tym samym loginie wygrywa plik. Konta są czytane raz przy starcie (`UserAccounts`).
-- Hasła: `PasswordHash` (scrypt przez BouncyCastle, PBKDF2 z JDK), formaty zgodne z poprzednią wersją. Uszkodzony wpis nigdy nie przechodzi weryfikacji.
+- Hasła: `PasswordHash` (scrypt przez BouncyCastle). Uszkodzony wpis nigdy nie przechodzi weryfikacji.
 - Sesja to zwykła sesja serwletowa (cookie `sid`, w pamięci procesu). Logowanie unieważnia starą sesję i tworzy nową. Ciasteczko wystawia `SessionCookies` (Tomcat nie widzi nagłówków proxy, więc `Secure` ustawiamy sami wg `COOKIE_SECURE` i `TRUST_PROXY`).
 - Adres klienta: `ClientIpResolver` (ostatni wpis `X-Forwarded-For` tylko przy `TRUST_PROXY=true`).
 
@@ -128,19 +132,19 @@ Lista figurek i sesja to **stan serwera**. Trzyma go TanStack Query (cache, stan
 
 ## Testy
 
-| Poziom                            | Narzędzie                                                        | Co sprawdza                                                                     |
-| --------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| jednostkowe backend               | JUnit 5, AssertJ                                                 | reguły danych, wykrywanie typu, hasła (z wektorami z wersji Node), limiter, CLI |
-| integracyjne backend              | JUnit 5 na prawdziwym serwerze (losowy port, katalog tymczasowy) | API: dane, bezpieczeństwo, uprawnienia, limity, sesje, trwałość, migracje       |
-| jednostkowe i komponenty frontend | Vitest, Testing Library                                          | schematy, filtr, kolory, obrót, lista wyboru, klient HTTP                       |
-| e2e                               | Playwright (Chrome) na zbudowanym jarze                          | scenariusz z PRD w prawdziwej przeglądarce, układ 360 px, ograniczony ruch      |
+| Poziom                            | Narzędzie                                                        | Co sprawdza                                                                                                |
+| --------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| jednostkowe backend               | JUnit 5, AssertJ                                                 | reguły danych, wykrywanie typu, hasła (z wektorem referencyjnym z niezależnej implementacji), limiter, CLI |
+| integracyjne backend              | JUnit 5 na prawdziwym serwerze (losowy port, katalog tymczasowy) | API: dane, bezpieczeństwo, uprawnienia, limity, sesje, trwałość, migracje                                  |
+| jednostkowe i komponenty frontend | Vitest, Testing Library                                          | schematy, filtr, kolory, obrót, lista wyboru, klient HTTP                                                  |
+| e2e                               | Playwright (Chrome) na zbudowanym jarze                          | scenariusz z PRD w prawdziwej przeglądarce, układ 360 px, ograniczony ruch                                 |
 
 Testy integracyjne uruchamiają `Application` programowo (`TestServer`) z argumentami wiersza poleceń, które mają najwyższy priorytet konfiguracji. Do testów wygasania sesji jest hak `TestHooks` (tylko w katalogu testów), bo Tomcat liczy czas sesji w pełnych minutach.
 
 ## Jak dodać pole do figurki (przykład przekrojowy)
 
-1. `apps/api/.../angel/domain/Angel.kt`: pole w `AngelFields` i reguła w `parse`.
-2. Migracja Flyway (`V3__…sql`) z nową kolumną; `JdbcAngelRepository`: zapytania i mapowanie; `AngelDto.kt`: pole odpowiedzi; `AngelController`: parametry.
+1. `apps/api/.../model/Angel.kt`: pole w `AngelFields` i reguła w `parse`.
+2. Migracja Flyway (`V3__…sql`) z nową kolumną; `repository/AngelRepository`: zapytania i mapowanie; `dto/AngelDto.kt`: pole odpowiedzi; `controller/AngelController`: parametry.
 3. `apps/web/src/shared/contract/angel.ts` (schemat Zod i typ), kod błędu w `errors.ts` i tekst w `shared/api/messages.ts`.
 4. Pole w `AngelFields.tsx`, wyświetlenie w `AngelCard.tsx` i `Viewer.tsx`.
 5. Kompilator wskaże miejsca, które pominięto po stronie TypeScript. Po stronie Kotlina pilnują tego testy integracyjne. Dodaj test w `apps/api/src/test` i scenariusz w `apps/web/e2e`.
@@ -150,7 +154,7 @@ Testy integracyjne uruchamiają `Application` programowo (`TestServer`) z argume
 Szczegóły w `docs/adr/`. W skrócie:
 
 - **Spring MVC i blokujące JDBC** zamiast WebFlux: ok. 10 endpointów i SQLite, więc model reaktywny nie dałby zysku.
-- **SQLite i Spring JDBC** zamiast Postgresa lub JPA: jeden plik bez infrastruktury, a trzy tabele nie potrzebują ORM-a. Repozytorium jest portem, więc zmiana bazy to jedna klasa i migracja.
+- **SQLite i Spring JDBC** zamiast Postgresa lub JPA: jeden plik bez infrastruktury, a trzy tabele nie potrzebują ORM-a. Dostęp do danych jest w jednej klasie (`AngelRepository`), więc zmiana bazy to przepisanie jej SQL-a i migracja.
 - **Sesja w ciasteczku i token CSRF** zamiast JWT: jedna aplikacja z jednym originem, a sesja daje natychmiastowe unieważnienie przy wylogowaniu.
 - **Jeden jar z frontendem**: jedna jednostka wdrożenia, jeden origin, a obraz Dockera tylko go opakowuje.
 - **Brak biblioteki UI i animacji**: zachowujemy własny wygląd, a animacje są krótkie i opisane w CSS.

@@ -48,7 +48,7 @@ Wszystko przez zmienne środowiskowe:
 | `USERS_FILE`      | `DATA_DIR/users.txt` | plik z kontami (jedna para `login:hash` na linię). Domyślny plik jest tworzony pusty przy starcie; jawnie podany musi istnieć |
 | `USERS_INLINE`    | –                    | konta wprost w zmiennej (pary `login:hash` oddzielone spacją lub przecinkiem)                                                 |
 
-Ustawienia JVM i Spring Boota są domyślne (bez strojenia). Pomiary (czas startu, pamięć) są w sekcji 18.3 PRD.
+Ustawienia JVM i Spring Boota są domyślne (bez strojenia). Pomiary (czas startu, pamięć) są w sekcji 17.3 PRD.
 
 ### Konta użytkowników
 
@@ -80,7 +80,7 @@ docker compose restart angels
 
 Konta są czytane **tylko przy starcie**, więc zmiana wymaga restartu (do tego czasu logowanie nowym kontem daje 401). Wersja z ukrytym promptem: `docker compose exec -it angels java -jar /app/angels.jar --hash-password alice`, po czym wypisaną linię dopisz do `/data/users.txt` (nie sprawdzono w prawdziwym terminalu).
 
-Hasła są przechowywane jako `scrypt` (N=2¹⁵, r=8, p=3, sól 16 B). Zgodność wstecz: `pbkdf2-sha256$<iteracje>$<sól b64>$<klucz b64>`.
+Hasła są przechowywane jako `scrypt` (N=2¹⁵, r=8, p=3, sól 16 B).
 
 > **Uwaga:** plik kont leży w katalogu danych, więc **skasowanie `data/` kasuje też konta** (wróci pusty szablon i galeria tylko do odczytu), a hashe trafiają do kopii zapasowych tego katalogu. Konta to konfiguracja operatora, a baza i zdjęcia to stan aplikacji. Jeśli chcesz trzymać je osobno, ustaw `USERS_FILE` na plik poza `DATA_DIR`.
 
@@ -88,7 +88,7 @@ Hasła są przechowywane jako `scrypt` (N=2¹⁵, r=8, p=3, sól 16 B). Zgodnoś
 
 Wszystko, co trzeba zachować, jest w `DATA_DIR` (`angels.db`, `images/` i plik kont `users.txt`). Kopia to skopiowanie katalogu, **najlepiej przy zatrzymanej aplikacji** (SQLite w trakcie zapisu może dać niespójną kopię). Nie uruchamiaj dwóch instancji na jednym katalogu danych. Katalog `tmp/` w środku jest czyszczony przy starcie.
 
-Schemat bazy tworzą **wyłącznie migracje Flyway** (`apps/api/src/main/resources/db/migration`, pliki `V<n>__<opis>.sql`). Kod aplikacji niczego w schemacie nie zmienia, a zmiana schematu to nowy plik migracji (istniejących się nie edytuje). Aplikacja zakłada, że baza jest pusta albo utworzona przez te migracje: **baza bez historii Flyway** (np. plik `angels.db` z wcześniejszej, Node'owej wersji) **jest odrzucana przy starcie**, a nie adoptowana po cichu. Dane ze starej wersji trzeba by przenieść osobnym skryptem.
+Schemat bazy tworzą **wyłącznie migracje Flyway** (`apps/api/src/main/resources/db/migration`, pliki `V<n>__<opis>.sql`). Kod aplikacji niczego w schemacie nie zmienia, a zmiana schematu to nowy plik migracji (istniejących się nie edytuje). Aplikacja zakłada, że baza jest pusta albo utworzona przez te migracje: **baza bez historii Flyway** **jest odrzucana przy starcie**, a nie adoptowana po cichu. Jej dane trzeba by przenieść osobnym skryptem.
 
 W Dockerze dane leżą w katalogu `./data` obok `docker-compose.yml` (zwykłe montowanie katalogu, nie wolumen Dockera), czyli w tym samym miejscu co przy uruchomieniu lokalnym. Dzięki temu widzisz je na dysku, a `data/users.txt` możesz edytować zwykłym edytorem (potem `docker compose restart angels`). Nie uruchamiaj naraz kontenera i lokalnego `java -jar` na tym samym katalogu. Na Linuksie pliki tworzone przez kontener należą do użytkownika o uid 10001, więc edycja `users.txt` z hosta wymaga `sudo` albo `chown`, a przy własnym, pustym `data/` kontener musi mieć prawo zapisu do tego katalogu.
 
@@ -145,8 +145,14 @@ CI (`.github/workflows/ci.yml`) uruchamia backend (`check` i `bootJar`), fronten
 ```
 apps/api/                     backend (Gradle, Kotlin, Spring Boot)
   src/main/kotlin/dev/warus/angels/
-    angel/   image/   auth/   funkcje: domain → application → adapter (web, persistence, storage, security)
-    seed/    config/  common/ dane startowe, konfiguracja, wspólne błędy
+    controller/  dto/         kontrolery REST i ich DTO (odpowiedzi API)
+    service/                  logika: figurki, zdjęcia (odbiór uploadu), logowanie, limit prób, dane startowe
+    repository/               dostęp do bazy (Spring JDBC, ręczny SQL)
+    model/                    typy i reguły danych (figurka, typ zdjęcia, konta, hasła)
+    storage/                  pliki zdjęć na dysku
+    security/                 Spring Security, ciasteczko sesji, nagłówki odpowiedzi
+    config/  exception/  util/  konfiguracja, błędy i obsługa błędów, drobne narzędzia
+    cli/                      polecenie --hash-password
   src/main/resources/         application.yml, migracje Flyway, dane startowe (seed/)
   src/test/kotlin/            testy jednostkowe i integracyjne
 apps/web/                     frontend (React, TypeScript, Vite)
@@ -159,7 +165,7 @@ Dockerfile, docker-compose.yml
 ## Znane ograniczenia
 
 - **Zdjęcia nie są zmniejszane** do ok. 1600 px ani nie mają miniatur (wymaganie z sekcji 3 PRD, odroczone decyzją właściciela). Karty ładują oryginały, więc duże zdjęcia obciążają łącze.
-- **Zasoby:** na domyślnych ustawieniach JVM pamięć bezczynnie to ok. 270 MB, a start trwa ok. 2 s (patrz PRD, sekcja 18.3). W kontenerze z limitem 512 MB aplikacja mieści się (ok. 320 MiB bezczynnie). Cel z wersji w Node (ok. 90 MB, 275 ms) został świadomie porzucony.
+- **Zasoby:** na domyślnych ustawieniach JVM pamięć bezczynnie to ok. 270 MB, a start trwa ok. 2 s (patrz PRD, sekcja 17.3). W kontenerze z limitem 512 MB aplikacja mieści się (ok. 320 MiB bezczynnie). Cel liczbowy dla pamięci i czasu startu nie obowiązuje (PRD, sekcja 3).
 - Sesje są w pamięci procesu, więc restart wylogowuje wszystkich, a aplikacji nie da się uruchomić w kilku instancjach na jednym katalogu danych.
 - Mapy źródłowe frontendu trafiają do jara.
-- Workflow CI (`.github/workflows/ci.yml`) nie został jeszcze uruchomiony (patrz PRD, 18.4).
+- Workflow CI (`.github/workflows/ci.yml`) nie został jeszcze uruchomiony (patrz PRD, 17.4).

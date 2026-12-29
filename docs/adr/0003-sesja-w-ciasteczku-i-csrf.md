@@ -18,6 +18,6 @@ Aplikacja to jedna strona na jednym originie z kilkoma zalogowanymi właściciel
 ## Konsekwencje
 
 - Restart aplikacji wylogowuje wszystkich, a skalowanie na wiele instancji wymagałoby wspólnego magazynu sesji (Spring Session). Poza zakresem (PRD, sekcja 12).
-- Spring Security 7 i Tomcat robią większość pracy (CSRF, nagłówki, firewall URL), więc mniej własnego kodu bezpieczeństwa do utrzymania niż w poprzedniej wersji.
-- Zapora Spring Security odrzuca np. zakodowany ukośnik w ścieżce kodem 400 (wcześniej 404). Efekt bezpieczeństwa ten sam.
+- Spring Security 7 i Tomcat robią większość pracy (CSRF, nagłówki, firewall URL), więc mniej własnego kodu bezpieczeństwa do utrzymania.
+- Zapora Spring Security odrzuca np. zakodowany ukośnik w ścieżce kodem 400. Efekt bezpieczeństwa ten sam co przy 404.
 - Czas sesji jest w pełnych minutach (ograniczenie Tomcata).

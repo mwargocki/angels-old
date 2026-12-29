@@ -1,7 +1,7 @@
 package dev.warus.angels.support
 
 import dev.warus.angels.Application
-import dev.warus.angels.auth.domain.PasswordHash
+import dev.warus.angels.model.PasswordHash
 import org.springframework.boot.Banner
 import org.springframework.boot.builder.SpringApplicationBuilder
 import org.springframework.context.ConfigurableApplicationContext

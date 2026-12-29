@@ -1,7 +1,7 @@
 package dev.warus.angels.cli
 
-import dev.warus.angels.auth.domain.PasswordHash
-import dev.warus.angels.auth.domain.UserAccounts
+import dev.warus.angels.model.PasswordHash
+import dev.warus.angels.model.UserAccounts
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test

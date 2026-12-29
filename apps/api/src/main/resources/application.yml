@@ -1,4 +1,4 @@
-# Konfiguracja wyłącznie przez zmienne środowiskowe (nazwy takie same jak w poprzedniej wersji aplikacji).
+# Konfiguracja wyłącznie przez zmienne środowiskowe.
 server:
   port: ${PORT:8080}
   address: ${HOST:127.0.0.1}

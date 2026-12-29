@@ -53,7 +53,7 @@ export type AngelFormValues = z.input<typeof angelInputSchema>;
 
 // ---- odpowiedzi API ----
 
-/** Identyfikator w postaci UUID (ten sam wzorzec co dotychczas, bez sprawdzania wersji). */
+/** Identyfikator w postaci UUID (wzorzec UUID bez sprawdzania wersji). */
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const idSchema = z.string().regex(UUID_PATTERN);
 

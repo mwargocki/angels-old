@@ -1,6 +1,6 @@
 # PRD: Galeria aniołów
 
-Dokument jest samowystarczalny: opisuje **co** ma robić aplikacja z punktu widzenia użytkownika i jakie ma spełniać wymagania. **Wybór technologii należy do wykonawcy** (sekcja 14 opisuje kryteria wyboru i sposób pracy).
+Dokument jest samowystarczalny: opisuje **co** ma robić aplikacja z punktu widzenia użytkownika i jakie ma spełniać wymagania. Wybrany stack opisuje sekcja 17, a kryteria wyboru i sposób pracy sekcja 14.
 
 ## 0. Jak użyć tego dokumentu (instrukcja dla Claude'a, który będzie budował projekt)
 1. Przeczytaj cały dokument, a potem **zadaj właścicielowi pytania, na które dokument nie odpowiada** (lista w sekcji 14.1). Nie zgaduj.
@@ -20,12 +20,12 @@ Strona internetowa **„Galeria aniołów”** prezentująca kolekcję **figurek
 Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurki.
 
 ## 3. Wymagania niefunkcjonalne i ograniczenia
-- **Zasoby:** **cel liczbowy (pamięć bezczynnie poniżej ok. 150 MB, start poniżej 1 s) został usunięty decyzją właściciela 2026-12-29** przy przepisaniu backendu na Kotlin i Spring Boot na JVM, z domyślnymi ustawieniami Spring Boota (bez strojenia). Zmierzone wartości są raportowane w sekcji 16.4 i 18.3, bez celu do spełnienia. Pierwotny cel (do 512 MB łącznie na małym serwerze, pamięć poniżej 150 MB, start poniżej 1 s) spełniała wersja Node z sekcji 16.4.
+- **Zasoby:** brak celu liczbowego dla pamięci i czasu startu (decyzja właściciela). Aplikacja ma działać na małym serwerze lub VPS, do ok. 512 MB RAM łącznie. Zmierzone wartości są w sekcji 17.3.
 - **Proste wdrożenie:** jedna jednostka do uruchomienia (jeden jar albo jeden kontener), **bez zewnętrznego serwera bazy danych** i bez usług zewnętrznych. Konfiguracja przez zmienne środowiskowe.
 - **Trwałość:** dane przetrwają restart. Wszystkie dane w **jednym katalogu** łatwym do skopiowania jako kopia zapasowa.
 - **Strona bez zewnętrznych zasobów:** żadnych CDN, fontów ani skryptów z internetu (działa w sieci zamkniętej, szybciej, prywatnie).
 - **Zasoby przy zdjęciach:** zdjęcia mogą być duże. Wymagane: długie cache'owanie niezmiennych zdjęć w przeglądarce, **zmniejszanie zdjęć przed wysłaniem lub po stronie serwera** (cel: dłuższa krawędź ok. 1600 px) oraz niewczytywanie całych plików do pamięci tam, gdzie można je strumieniować. Miniatury kart są mile widziane.
-  **Status:** długi cache i strumieniowanie są zrobione. **Zmniejszanie zdjęć i miniatury są odroczone decyzją właściciela** (sekcja 16.3), więc ta część wymagania jest na razie niespełniona.
+  **Status:** długi cache i strumieniowanie są zrobione. **Zmniejszanie zdjęć i miniatury są odroczone decyzją właściciela** (sekcja 15.1, punkt 1), więc ta część wymagania jest na razie niespełniona.
 - **Dostępność i urządzenia:** pełna obsługa klawiaturą, etykiety dla czytników ekranu, układ działa od telefonu (ok. 360 px) po duży ekran, szanuje ustawienie systemowe „ogranicz animacje”.
 - **Język interfejsu:** polski (teksty z sekcji 11; pierwotnie angielski, zmiana właściciela 2026-12-24). Dane użytkownika mogą być w dowolnym języku (polskie znaki, emoji). Elementy, których teksty ustawia przeglądarka (przycisk wyboru plików, dymki walidacji, okno potwierdzenia), mają własne polskie odpowiedniki, żeby język nie zależał od ustawień przeglądarki.
 - **Jakość:** automatyczne testy zachowań, lint/format, CI uruchamiające je. Definicja ukończenia w sekcji 14.4.
@@ -33,7 +33,7 @@ Jest jedna rola zalogowanego: każdy zalogowany może zmieniać wszystkie figurk
 ## 4. Wymagania funkcjonalne
 
 ### FR-1. Przeglądanie galerii
-- Strona galerii jest pod adresem **`/`** (oraz pod `/angels`, patrz sekcja 16.3) i jest publiczna.
+- Strona galerii jest pod adresem **`/`** (oraz pod `/angels`, patrz sekcja 15.1, punkt 2) i jest publiczna.
 - Karty figurek w siatce (rozmiar kart dopasowuje się do szerokości okna). Każda karta: **okładka (pierwsze zdjęcie)**, **wysokość** (np. „180 cm”), **kolor** (przy kilku kolorach każdy z własną próbką), **materiał** i **rodzaj** (tylko jeśli ustawiony).
 - Gdy nie ma żadnych figurek: komunikat „Galeria jest pusta. Dodaj pierwszego anioła powyżej.” (dla gościa wystarczy neutralny komunikat bez „above”).
 - Dane ładują się po wejściu na stronę. Karty pojawiają się z animacją (sekcja 7). Gdy dane nie dadzą się wczytać, u dołu ekranu pojawia się na kilka sekund komunikat o błędzie (taki sam ogólny komunikat jak przy innych błędach).
@@ -94,7 +94,7 @@ Panel „Znajdź anioły” z polami w kolejności: **wysokość od (cm)**, **wy
 
 ### FR-10. Trwałość i dane startowe
 - Wszystko, co dodane lub zmienione, przeżywa restart (sekcja 3).
-- **Przy pierwszym uruchomieniu** (puste dane) pojawia się 6 figurek startowych (sekcja 10), edytowalnych i usuwalnych jak własne. Dane startowe nie pojawiają się ponownie po ich skasowaniu (zapamiętuje to flaga w bazie). Schemat bazy powstaje wyłącznie z migracji (sekcja 18); od 2026-12-29 starsze bazy z wersji w Node nie są przekształcane przy starcie (patrz 18.2).
+- **Przy pierwszym uruchomieniu** (puste dane) pojawia się 6 figurek startowych (sekcja 10), edytowalnych i usuwalnych jak własne. Dane startowe nie pojawiają się ponownie po ich skasowaniu (zapamiętuje to flaga w bazie). Schemat bazy powstaje wyłącznie z migracji (sekcja 17); baza bez historii migracji jest odrzucana przy starcie.
 
 ## 5. Reguły danych
 | Pole | Reguła |
@@ -141,14 +141,14 @@ Motyw **ciemny, „niebiański”**: granatowo-fioletowe tło, złote akcenty, s
    Okna: „Edytuj właściwości”, podgląd pełnoekranowy, „Zaloguj się”, potwierdzenie kasowania („Potwierdź”). Komunikat o błędzie (toast) pojawia się u dołu ekranu na ok. 6 sekund.
 
 ## 9. Operacje i konfiguracja
-- **Konta użytkowników** definiuje operator w konfiguracji **poza repozytorium** (od 2026-12-29 domyślnie plik `DATA_DIR/users.txt`, tworzony pusty przy pierwszym starcie; albo zmienne środowiskowe): lista par login + hash hasła. Login rozróżnia wielkość liter. Zmiany kont wymagają restartu. **Brak samodzielnej rejestracji** i brak ekranu zarządzania kontami (sekcja 12).
+- **Konta użytkowników** definiuje operator w konfiguracji **poza repozytorium** (domyślnie plik `DATA_DIR/users.txt`, tworzony pusty przy pierwszym starcie; albo zmienne środowiskowe): lista par login + hash hasła. Login rozróżnia wielkość liter. Zmiany kont wymagają restartu. **Brak samodzielnej rejestracji** i brak ekranu zarządzania kontami (sekcja 12).
 - Dołącz **proste narzędzie lub polecenie do wygenerowania hasha hasła** (hasło wpisywane w ukrytym prompcie) i opisz je w README.
 - Bez skonfigurowanych kont nikt się nie zaloguje, a galeria jest tylko do odczytu.
 - **Konfiguracja** wyłącznie przez zmienne środowiskowe:
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
-| `PORT` | `8080` | port (do 2026-12-29 domyślnie `3000`) |
+| `PORT` | `8080` | port |
 | `HOST` | `127.0.0.1` | adres nasłuchu (w kontenerze `0.0.0.0`) |
 | `DATA_DIR` | `./data` | katalog danych |
 | `MAX_PHOTO_MB` | `5` | limit rozmiaru jednego zdjęcia |
@@ -156,12 +156,12 @@ Motyw **ciemny, „niebiański”**: granatowo-fioletowe tło, złote akcenty, s
 | `COOKIE_SECURE` | `false` | ciasteczko sesji zawsze z `Secure` |
 | `TRUST_PROXY` | `false` | adres klienta i protokół z nagłówków proxy |
 | `USERS_FILE` | `DATA_DIR/users.txt` | plik z kontami (`login:hash`, jedna para na linię, `#` zaczyna komentarz). Domyślny plik jest tworzony pusty, gdy go nie ma; jawnie podany musi istnieć |
-| `USERS_INLINE` | – | konta wprost (pary `login:hash` oddzielone spacją lub przecinkiem); wpisy z pliku mają pierwszeństwo. Do 2026-12-29 nazywała się `ANGELS_USERS` |
+| `USERS_INLINE` | – | konta wprost (pary `login:hash` oddzielone spacją lub przecinkiem); wpisy z pliku mają pierwszeństwo |
 
 - **Układ katalogu danych:** `angels.db` (SQLite: figurki, kolejność zdjęć, flaga danych startowych), `images/` (pliki zdjęć nazwane losowym identyfikatorem, nigdy nadpisywane) i `tmp/` (pliki robocze uploadu, czyszczone przy starcie).
-- **Uruchomienie** (od 2026-12-29, sekcja 18): `./gradlew :apps:api:bootJar`, potem `java -jar apps/api/build/libs/angels.jar`; albo `docker compose up --build`. Przy starcie serwer wypisuje adres, czas gotowości, katalog danych i liczbę kont, a **ostrzega, gdy nie ma żadnego konta** (galeria tylko do odczytu). Przy `SIGINT`/`SIGTERM` zamyka serwer i bazę (łagodne zamykanie). Przy starcie: tworzy katalog danych, czyści `tmp/`, migruje schemat bazy (Flyway) i dodaje dane startowe (tylko za pierwszym razem).
+- **Uruchomienie** (sekcja 17): `./gradlew :apps:api:bootJar`, potem `java -jar apps/api/build/libs/angels.jar`; albo `docker compose up --build`. Przy starcie serwer wypisuje adres, czas gotowości, katalog danych i liczbę kont, a **ostrzega, gdy nie ma żadnego konta** (galeria tylko do odczytu). Przy `SIGINT`/`SIGTERM` zamyka serwer i bazę (łagodne zamykanie). Przy starcie: tworzy katalog danych, czyści `tmp/`, migruje schemat bazy (Flyway) i dodaje dane startowe (tylko za pierwszym razem).
 - **Polecenia:** `java -jar apps/api/build/libs/angels.jar --hash-password <login>` (jar powstaje po `./gradlew bootJar`) (ukryty prompt albo hasło ze standardowego wejścia; wypisuje linię `login:hash`), `./gradlew check` (testy i lint backendu razem z budową frontendu), `pnpm check` i `pnpm test` (lint i testy frontendu), `pnpm --filter @angels/web e2e` (scenariusz z sekcji 13 w Chrome).
-- **Wdrożenie:** jeden jar (backend ze zbudowanym frontendem w środku) albo obraz Dockera zbudowany z `Dockerfile` (patrz sekcja 18), za proxy z HTTPS, z jednym katalogiem danych.
+- **Wdrożenie:** jeden jar (backend ze zbudowanym frontendem w środku) albo obraz Dockera zbudowany z `Dockerfile` (patrz sekcja 17), za proxy z HTTPS, z jednym katalogiem danych.
 - **Kopia zapasowa** = skopiowanie katalogu danych (opisz w README). **Nie uruchamiaj dwóch instancji na jednym katalogu danych.**
 - **HTTPS:** aplikacja ma działać za proxy z HTTPS; opisz konfigurację ciasteczka `Secure` i zaufanego proxy.
 
@@ -182,7 +182,7 @@ Tytuł „Galeria aniołów”; „Dodaj anioła”, „Zdjęcia”, „Wybierz 
 
 ## 12. Poza zakresem (backlog)
 Rejestracja i zarządzanie użytkownikami z poziomu strony; role i uprawnienia per figurka; opisy zdjęć; **zmiana kolejności zdjęć** i podmiana zdjęcia (obecnie: usuń i dodaj ponownie, trafi na koniec); wyszukiwanie po stronie serwera dla dużych zbiorów; paginacja; odzyskiwanie hasła; wiele instancji i bazy rozproszone.
-**Odroczone decyzją właściciela (nie backlog produktowy, tylko niedokończone wymagania):** zmniejszanie zdjęć do ok. 1600 px i miniatury kart (sekcja 3); ESLint i Prettier (czekają na akceptację zależności, sekcja 16.3).
+**Odroczone decyzją właściciela (nie backlog produktowy, tylko niedokończone wymagania):** zmniejszanie zdjęć do ok. 1600 px i miniatury kart (sekcja 3, patrz też 15.1, punkt 1).
 
 ## 13. Scenariusz akceptacyjny (wykonaj i zdaj raport)
 Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem danych** (nigdy na cudzych danych). Skonfiguruj jedno konto testowe.
@@ -214,20 +214,17 @@ Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem dan
   **Odpowiedź (2026-12-23):** własny mały serwer/VPS. Zakładamy trwały dysk i brak usypiania. Limit RAM zostaje 512 MB z sekcji 3.
 - Nazwa i lokalizacja nowego repozytorium; czy wolno założyć zdalne repo (domyślnie **nie**, bez commitów i pushy bez prośby).
   **Odpowiedź:** pracujemy w istniejącym repozytorium `angels` (katalog `dev/angels`). Bez zdalnego repo, bez commitów i pushy bez prośby.
-- Czy właściciel chce przenieść istniejące dane (sekcja 15)?
-  **Odpowiedź:** nie padło. Import nie jest zaimplementowany (aplikacja czyta hasła w starym formacie `pbkdf2-sha256$…`, ale nie importuje `angels.json`).
 - Czy interfejs ma zostać po angielsku (domyślnie tak)?
-  **Odpowiedź:** pierwotnie tak, po angielsku. **Zmiana 2026-12-24: cały interfejs po polsku** (sekcja 16.3, punkt 16).
+  **Odpowiedź:** cały interfejs po polsku (decyzja z 2026-12-24, sekcja 15.1, punkt 13).
 
 ### 14.2 Kryteria wyboru stacku (od najważniejszych)
 1. Mieści się w budżecie zasobów (sekcja 3) i **szybko startuje**.
 2. **Proste wdrożenie:** jeden proces/kontener, bez zewnętrznej bazy.
 3. **Utrzymanie przez właściciela:** właściciel swobodnie czyta **Kotlin/Java i JavaScript/TypeScript**; nie zna Go ani Pythona. Kod bezpieczeństwa musi być czytelny dla niego. Jeśli wybierzesz inny język, uzasadnij to i zaznacz ryzyko.
 4. **Mało zależności**, preferuj bibliotekę standardową i sprawdzone, utrzymywane biblioteki do uwierzytelniania, sesji i uploadów zamiast pisania ich od zera. **Każdą zależność pokaż właścicielowi do akceptacji.** Gotowy backend-as-a-service dopuszczalny tylko jeśli spełnia **wszystkie** wymagania z sekcji 4–6 (zweryfikuj w dokumentacji, nie z pamięci; zwróć uwagę na dojrzałość wersji i model logowania).
-5. Frontend: preferencja właściciela to **zwykły HTML/CSS/JS podzielony na moduły, bez kroku budowania**. Użyj frameworka UI tylko, jeśli uzasadnisz korzyść wobec kosztu (build, zależności, rozmiar).
-   Przedstaw 2–3 kandydatów w tabeli (pamięć, start, wdrożenie, ilość kodu, ryzyka), **zaznaczając, co jest zmierzone, a co szacowane**, i poczekaj na decyzję.
+5. Frontend: **React i TypeScript** (decyzja właściciela). Build frontendu jest częścią budowy jara.
 
-**Decyzja właściciela (2026-12-23): Node.js + SQLite + zwykły HTML/CSS/JS.** Rozważane: A) Node.js, B) Kotlin + Ktor, C) Java 21 z biblioteką standardową. Wybrano A jako najlżejszy i najszybciej startujący. Zależności: **zero** (wbudowane `node:http`, `node:sqlite`, `node:crypto`), więc nie ma nic do akceptacji w tym zakresie. Szczegóły w sekcji 16.
+**Decyzja właściciela:** backend w Kotlinie na Spring Boot, SQLite, frontend w React i TypeScript. Szczegóły i uzasadnienie w sekcji 17 oraz w `docs/adr/`.
 
 ### 14.3 Kolejność prac
 1. Szkielet, konfiguracja, lint/format/test w CI, README z uruchomieniem.
@@ -243,84 +240,39 @@ Lint i format bez uwag; testy automatyczne przechodzą lokalnie i w CI; scenariu
 ### 14.5 Zasady pracy
 - Testy i próby uruchamiaj **na własnym porcie z własnym katalogiem danych** i zatrzymuj tylko procesy, które sam uruchomiłeś. Nigdy nie zmieniaj istniejących danych właściciela bez kopii i zgody.
 - Nie commituj i nie pushuj bez wyraźnej prośby. Nie wymyślaj pól, kodów błędów ani komunikatów spoza tego dokumentu bez pytania.
-- Środowisko właściciela może mieć ograniczenia (np. Docker wymagający logowania do organizacji, prywatny rejestr npm): **sprawdź dostępność narzędzi, zanim założysz, że działają**.
+- Środowisko właściciela może mieć ograniczenia (np. Docker wymagający logowania do organizacji, prywatne rejestry z wygasłymi tokenami): **sprawdź dostępność narzędzi, zanim założysz, że działają**.
 - Gdy czegoś nie da się zweryfikować (np. płynność animacji w ruchu), napisz to wprost zamiast twierdzić, że działa.
 
-## 15. Dodatek: import istniejących danych (opcjonalny)
-Właściciel ma dane z poprzedniej aplikacji w katalogu: plik indeksu **`angels.json`** i obok pliki zdjęć. Format indeksu: tablica obiektów
-`{ "id": "<uuid>", "height": <int>, "color": "<tekst>", "material": "<tekst>", "images": [ { "id": "<uuid>", "file": "<nazwa pliku w katalogu>", "type": "<typ MIME>" } ] }`,
-gdzie kolejność w `images` to kolejność obrotu. Starszy format używał zamiast `images` pól `imageFile` i `imageType` (jedno zdjęcie), które należy zamienić na listę jednoelementową. Hasła użytkowników miały format `pbkdf2-sha256$<iteracje>$<sól Base64>$<klucz Base64>` (PBKDF2-HMAC-SHA256, klucz 32 B). Jeśli wybrany stack to ułatwia, zachowaj zgodność z tym formatem lub napisz jednorazowy import. **Pracuj na kopii danych.**
+## 15. Status realizacji i decyzje
 
-## 16. Status realizacji i decyzje (stan na 2026-12-28)
+### 15.1 Decyzje właściciela i odstępstwa od treści PRD
+1. **Zmniejszanie zdjęć i miniatury odroczone.** Wybrano „bez zmniejszania na razie”. Karty ładują oryginały (do 5 MB). Opcje na później: zmniejszanie w przeglądarce przez canvas (bez zależności, nie obejmuje SVG) albo zmniejszanie po stronie serwera (biblioteka obrazów JVM).
+2. **Adres strony:** galeria jest pod `/` (FR-1) i dodatkowo pod `/angels` (używane w scenariuszu z sekcji 13).
+3. **Komunikaty błędów walidacji są ogólne**, zgodnie z sekcją 11 (`Coś poszło nie tak (HTTP NNN). Sprawdź wartości i spróbuj ponownie.`). Konkretniejszych komunikatów nie dodawano, bo wykraczają poza sekcję 11 (do decyzji właściciela).
+4. **Zdjęcia dodawane po jednym żądaniu na plik** (surowe ciało żądania z typem obrazu, bez multipart). Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei, co pasuje do FR-6 i do licznika „Wysyłanie 2 / 5…”.
+5. **Limit prób logowania** liczy próbę w chwili jej rozpoczęcia i zwraca ją po sukcesie, żeby równoległe zgadywanie nie omijało limitu. Żądania, które nie są poprawnym logowaniem JSON, nie zużywają limitu.
+6. **Sesje są w pamięci procesu.** To sesje serwletowe Tomcata. Restart aplikacji wylogowuje wszystkich (dane i konta zostają).
+7. **Karta w galerii nie obraca zdjęć** (decyzja właściciela, 2026-12-23). Karta pokazuje okładkę, odznaka to liczba zdjęć („⟲ 4”), a obracanie jest tylko w podglądzie, który zawsze startuje od okładki. Zmienia to FR-4 (obracanie na karcie, ciągłość karta–podgląd) i punkty 6–8 oraz 15 scenariusza.
+8. **Kilka kolorów i materiałów** (decyzja właściciela, 2026-12-24): to nadal jeden tekst do 50 znaków, w którym wartości oddziela się przecinkami. Frontend dzieli go (z pominięciem przecinków w nawiasach) i pokazuje próbkę przy każdym kolorze. Serwer i baza się nie zmieniły. Wyszukiwanie po fragmencie znajduje każdą z wartości.
+9. **Pole „rodzaj”** (decyzja właściciela, 2026-12-24): wisząca, stojąca, magnes. Opcjonalne, początkowo jako stały zbiór trzech wartości, potem (patrz punkt 12) zwykły tekst jak kolor. Istniejące figurki, w tym 6 startowych, mają pusty rodzaj.
+10. **Wyszukiwanie po kilku kolorach lub materiałach** (decyzja właściciela, 2026-12-24): wartości po przecinku w polu wyszukiwania łączą się spójnikiem „i” (figurka musi mieć wszystkie), zgodnie z zasadą z FR-2. To mój wybór między „i” a „lub”, bo prośba mówiła tylko „po dwóch kolorach”.
+11. **Kolor wybierany z listy z polami wyboru i własnymi nazwami** (decyzja właściciela, 2026-12-24): własny komponent na elemencie `<details>` (`apps/web/src/features/picker/MultiSelectPicker.tsx`), w dodawaniu, edycji i wyszukiwarce. Wartość nadal jest jednym tekstem po przecinku, więc samo to nie zmieniało serwera ani bazy.
+12. **Materiał i rodzaj działają jak kolor** (decyzja właściciela, 2026-12-24): te same listy z polami wyboru, polem filtra i własnymi nazwami we wszystkich trzech miejscach. Konsekwencje: (a) **rodzaj jest teraz opcjonalnym tekstem do 50 znaków** (API: pole `kind`), więc rodzaje wpisuje się samodzielnie. Listy pokazują wyłącznie rodzaje, które mają dodane figurki, bez stałych propozycji (decyzja właściciela, 2026-12-24); (b) w wyszukiwarce kilka zaznaczonych rodzajów oznacza „wszystkie”, tak samo jak dla kolorów i materiałów; (c) dostępność: zaznaczenie pola nie może przebudowywać listy ani gubić fokusu klawiatury.
+13. **Cały interfejs po polsku** (decyzja właściciela, 2026-12-24): strona (`lang="pl"`, tytuł „Galeria aniołów”), wszystkie napisy, komunikaty błędów, etykiety dla czytników ekranu i teksty w sekcji 11. Przy okazji zastąpiono elementy, których język ustawia przeglądarka, bo inaczej strona byłaby po polsku tylko w polskiej przeglądarce: (a) przycisk wyboru plików „Wybierz pliki” z napisem „Nie wybrano plików” / nazwą pliku / „Wybrano plików: N” (prawdziwe pole `<input type="file">` zostaje, tylko niewidoczne); (b) komunikaty walidacji formularzy („Uzupełnij to pole.”, „Wybierz plik.”, „Wartość musi wynosić co najmniej 1.”, „Wpisz poprawną liczbę całkowitą.”); (c) potwierdzenie kasowania jako własne okno z przyciskami „Anuluj” (domyślnie z fokusem) i „Usuń” zamiast `window.confirm`. Liczebniki bez odmiany: „Pominięte zdjęcia: N. Limit to 12.”, „Wybrano plików: N”, bo odmiana (1 zdjęcie, 2 zdjęcia, 5 zdjęć) wymagałaby osobnych form. Tytuł zawija się między słowami, a nie w środku („Galeria / aniołów” na telefonie). Logi serwera dla operatora są po polsku.
+14. **Próbki koloru także dla polskich nazw** (decyzja właściciela, 2026-12-24): oprócz kolorów CSS (angielskie nazwy, #hex, rgb()) rozpoznawane są polskie nazwy w każdej odmianie (czerwony, czerwona, czerwonego…), bez polskich liter (zolty, rozowy), rzeczowniki (złoto, srebro, zieleń), odcienie „ciemno…/jasno…” (ciemnozielony, ciemny zielony, jasna niebieska) i złożenia dwubarwne („biało-czerwony” daje próbkę dwukolorową). Kolory pochodzą ze słownika w kodzie (`apps/web/src/shared/lib/colors.ts`), więc nic z tekstu użytkownika nie trafia do stylu. Nierozpoznana nazwa dalej nie dostaje próbki.
+15. **Nagłówek i stopka uproszczone przez właściciela** (2026-12-24): z nagłówka usunięto podtytuł i podpowiedź o logowaniu, ze stopki tekst. Kod nie odwołuje się już do usuniętych elementów.
+16. **Próby, których właściciel nie przyjął** (2026-12-24…26), niewprowadzone do kodu: (a) **zdjęcia pokazywane w całości na kartach** (`object-fit: contain` z rozmytą kopią zdjęcia w wolnych pasach, także w podglądzie i miniaturach), bo poziome zdjęcia są na kartach przycinane (`cover`): właściciel odłożył tę zmianę („na razie nie róbmy”); (b) **nowa, jasna grafika** („powietrzny, niebiański” motyw z chmurami, promieniami światła i złotym pyłem): nie ma jej w repozytorium, więc obowiązuje ciemny motyw z sekcji 7.
 
-### 16.1 Co jest zrobione
-Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymagania bezpieczeństwa (sekcja 6), wygląd i animacje (sekcja 7), układ (sekcja 8) i konfiguracja (sekcja 9) są zaimplementowane. Opis uruchomienia, konfiguracji kont, kopii zapasowej i wdrożenia za proxy z HTTPS jest w `README.md`.
-
-**Testy automatyczne:** `npm test` (88 testów: reguły danych, bezpieczeństwo, uprawnienia, limity, trwałość i migracje bazy, hasła, logika wyszukiwania, kolory), `npm run check` (składnia i proste reguły formatu), CI w `.github/workflows/ci.yml`.
-
-**Scenariusz akceptacyjny (sekcja 13):** punkty 1–16 oraz 18–20 wykonane automatycznie w prawdziwym Chrome (`npm run e2e`, 210 z 210 sprawdzeń, razem z punktami 19 i 20). Punkt 17 (zasoby) zmierzony częściowo, patrz 16.4.
-
-### 16.2 Wybrany stack i konfiguracja
-> **Nieaktualne od 2026-12-29.** Ta sekcja opisuje wersję w Node. Aktualny stack (Kotlin, Spring Boot, React) jest w sekcji 18.
-
-- Node.js ≥ 22.13, SQLite przez wbudowane `node:sqlite`, bez zależności npm. Frontend: moduły ES, bez kroku budowania.
-- Dane w jednym katalogu `DATA_DIR` (`angels.db` i `images/`). Konta w pliku `USERS_FILE` lub zmiennej `ANGELS_USERS`, hasła jako `scrypt` (kompatybilne ze starym formatem `pbkdf2-sha256`).
-- Konfigurowalne: `PORT`, `HOST`, `DATA_DIR`, `MAX_PHOTO_MB`, `SESSION_MINUTES`, `COOKIE_SECURE`, `TRUST_PROXY`.
-
-### 16.3 Decyzje właściciela i odstępstwa od treści PRD
-1. **Zmniejszanie zdjęć i miniatury odroczone.** Wybrano „bez zmniejszania na razie”. Karty ładują oryginały (do 5 MB). Opcje na później: zmniejszanie w przeglądarce przez canvas (bez zależności, nie obejmuje SVG) albo `sharp` po stronie serwera (zależność z modułem natywnym, a prywatny rejestr npm wymaga logowania).
-2. **Lint i format:** zamiast ESLint i Prettier jest własna kontrola `npm run check` (składnia plus tabulatory, spacje końcowe, końcowy newline). Zależności deweloperskie czekają na akceptację właściciela.
-3. **Adres strony:** galeria jest pod `/` (FR-1) i dodatkowo pod `/angels` (używane w scenariuszu z sekcji 13).
-4. **Komunikaty błędów walidacji są ogólne**, zgodnie z sekcją 11 (`Coś poszło nie tak (HTTP NNN). Sprawdź wartości i spróbuj ponownie.`). Konkretniejszych komunikatów nie dodawano, bo wykraczają poza sekcję 11 (do decyzji właściciela).
-5. **Zdjęcia dodawane po jednym żądaniu na plik** (surowe ciało żądania z typem obrazu, bez multipart). Figurka powstaje z pierwszym zdjęciem, reszta jest dołączana po kolei, co pasuje do FR-6 i do licznika „Wysyłanie 2 / 5…”.
-6. **Limit prób logowania** liczy próbę w chwili jej rozpoczęcia i zwraca ją po sukcesie, żeby równoległe zgadywanie nie omijało limitu. Żądania, które nie są poprawnym logowaniem JSON, nie zużywają limitu.
-7. **Sesje są w pamięci procesu.** Restart aplikacji wylogowuje wszystkich (dane i konta zostają).
-8. **Brak importu danych z sekcji 15** (`angels.json`).
-9. **Brak `Dockerfile`.** Uruchomienie jedną komendą: `npm start`.
-10. **Karta w galerii nie obraca zdjęć** (decyzja właściciela, 2026-12-23). Karta pokazuje okładkę, odznaka to liczba zdjęć („⟲ 4”), a obracanie jest tylko w podglądzie, który zawsze startuje od okładki. Zmienia to FR-4 (obracanie na karcie, ciągłość karta–podgląd) i punkty 6–8 oraz 15 scenariusza.
-11. **Kilka kolorów i materiałów** (decyzja właściciela, 2026-12-24): to nadal jeden tekst do 50 znaków, w którym wartości oddziela się przecinkami. Frontend dzieli go (z pominięciem przecinków w nawiasach) i pokazuje próbkę przy każdym kolorze. Serwer i baza się nie zmieniły. Wyszukiwanie po fragmencie znajduje każdą z wartości.
-12. **Pole „rodzaj”** (decyzja właściciela, 2026-12-24): wisząca, stojąca, magnes. Opcjonalne, początkowo jako stały zbiór trzech wartości, potem (patrz punkt 15) zwykły tekst jak kolor. Istniejące figurki, w tym 6 startowych, mają pusty rodzaj.
-13. **Wyszukiwanie po kilku kolorach lub materiałach** (decyzja właściciela, 2026-12-24): wartości po przecinku w polu wyszukiwania łączą się spójnikiem „i” (figurka musi mieć wszystkie), zgodnie z zasadą z FR-2. To mój wybór między „i” a „lub”, bo prośba mówiła tylko „po dwóch kolorach”.
-14. **Kolor wybierany z listy z polami wyboru i własnymi nazwami** (decyzja właściciela, 2026-12-24): własny komponent na elemencie `<details>` (`public/js/picker.js`), w dodawaniu, edycji i wyszukiwarce. Wartość nadal jest jednym tekstem po przecinku, więc samo to nie zmieniało serwera ani bazy.
-15. **Materiał i rodzaj działają jak kolor** (decyzja właściciela, 2026-12-24): te same listy z polami wyboru, polem filtra i własnymi nazwami we wszystkich trzech miejscach. Konsekwencje: (a) **rodzaj jest teraz opcjonalnym tekstem do 50 znaków** (API: pole `kind`, wcześniej tablica `kinds` ze stałymi kodami), więc rodzaje wpisuje się samodzielnie. Listy pokazują wyłącznie rodzaje, które mają dodane figurki, bez stałych propozycji (decyzja właściciela, 2026-12-24); (b) w wyszukiwarce kilka zaznaczonych rodzajów oznacza teraz „wszystkie” (wcześniej „dowolny z nich”), czyli tak samo jak dla kolorów i materiałów, co usuwa dawną niespójność; (c) stara baza jest przy starcie przekształcana: kolumna `kinds` z kodami (`hanging,magnet`) staje się tekstem `kind` („Hanging, Magnet”), a baza sprzed rodzaju dostaje pustą kolumnę (obie ścieżki testowane); (d) poprawiono błąd dostępności: zaznaczenie pola przebudowywało listę i gubiło fokus klawiatury.
-16. **Cały interfejs po polsku** (decyzja właściciela, 2026-12-24; wcześniej, zgodnie z pierwotnym PRD, angielski): strona (`lang="pl"`, tytuł „Galeria aniołów”), wszystkie napisy, komunikaty błędów, etykiety dla czytników ekranu i teksty w sekcji 11. Przy okazji zastąpiono elementy, których język ustawia przeglądarka, bo inaczej strona byłaby po polsku tylko w polskiej przeglądarce: (a) przycisk wyboru plików „Wybierz pliki” z napisem „Nie wybrano plików” / nazwą pliku / „Wybrano plików: N” (prawdziwe pole `<input type="file">` zostaje, tylko niewidoczne); (b) komunikaty walidacji formularzy („Uzupełnij to pole.”, „Wybierz plik.”, „Wartość musi wynosić co najmniej 1.”, „Wpisz poprawną liczbę całkowitą.”); (c) potwierdzenie kasowania jako własne okno z przyciskami „Anuluj” (domyślnie z fokusem) i „Usuń” zamiast `window.confirm`. Liczebniki bez odmiany: „Pominięte zdjęcia: N. Limit to 12.”, „Wybrano plików: N”, bo odmiana (1 zdjęcie, 2 zdjęcia, 5 zdjęć) wymagałaby osobnych form. Tytuł zawija się między słowami, a nie w środku („Galeria / aniołów” na telefonie). Logi serwera dla operatora i testy pozostają po angielsku/polsku jak dotąd.
-17. **Próbki koloru także dla polskich nazw** (decyzja właściciela, 2026-12-24): oprócz kolorów CSS (angielskie nazwy, #hex, rgb()) rozpoznawane są polskie nazwy w każdej odmianie (czerwony, czerwona, czerwonego…), bez polskich liter (zolty, rozowy), rzeczowniki (złoto, srebro, zieleń), odcienie „ciemno…/jasno…” (ciemnozielony, ciemny zielony, jasna niebieska) i złożenia dwubarwne („biało-czerwony” daje próbkę dwukolorową). Kolory pochodzą ze słownika w kodzie (`public/js/colors.js`), więc nic z tekstu użytkownika nie trafia do stylu. Nierozpoznana nazwa dalej nie dostaje próbki.
-18. **Nagłówek i stopka uproszczone przez właściciela** (2026-12-24): z nagłówka usunięto podtytuł i podpowiedź o logowaniu, ze stopki tekst. Kod nie odwołuje się już do usuniętych elementów.
-19. **Próby, których właściciel nie przyjął** (2026-12-24…26), niewprowadzone do kodu: (a) **zdjęcia pokazywane w całości na kartach** (`object-fit: contain` z rozmytą kopią zdjęcia w wolnych pasach, także w podglądzie i miniaturach), bo poziome zdjęcia są na kartach przycinane (`cover`): właściciel odłożył tę zmianę („na razie nie róbmy”), jest zapisana w `git stash` (`stash@{0}`, nazwa „zdjecia w calosci…”) i można ją przywrócić; (b) **nowa, jasna grafika** („powietrzny, niebiański” motyw z chmurami, promieniami światła i złotym pyłem): nie ma jej w repozytorium, więc obowiązuje ciemny motyw z sekcji 7.
-
-### 16.4 Pomiary (sekcja 3, punkt 17 scenariusza)
-> Pomiary wersji w Node (historyczne). Pomiary wersji na JVM są w sekcji 18.3.
-
-Środowisko: Node 25.4, macOS arm64, host bez limitu pamięci (`npm run measure`).
-
-| Pomiar | Wynik | Cel |
-|---|---|---|
-| Czas do pierwszej odpowiedzi | ok. 275 ms | poniżej 1 s |
-| RSS bezczynnie po starcie | ok. 90 MB | poniżej ok. 150 MB |
-| RSS po załadowaniu strony i 18 zdjęć | ok. 92 MB | – |
-| RSS szczyt przy 3 wgraniach po 5 MB | ok. 107 MB | – |
-
-**Nie zmierzono** w środowisku z limitem 512 MB: Docker wymaga logowania do organizacji `m10sdocker`. Liczby pochodzą z hosta, a na Linuksie RSS bywa niższy.
-
-### 16.5 Czego nie zweryfikowano
-- **Polskie brzmienie tekstów** napisałem sam i nie przeszło korekty. Warto przejrzeć sformułowania (np. „Brak”/„Dowolny” na listach, „Wyczyść”, „Rodzaj”).
-- Płynność animacji w ruchu (przechył 3D kart, tło na żywo, fala w tytule). Sprawdzono tylko, że animacje startują i się sprzątają, oraz zrzut ekranu lotu zdjęcia w połowie.
-- Przeglądarki inne niż Chrome i prawdziwe urządzenie dotykowe (dotyk emulowany).
-- Ukryty prompt hasła w terminalu (przetestowano tryb z potoku).
-- Workflow CI (`.github/workflows/ci.yml`) nie był uruchomiony, bo nie ma zdalnego repo.
-- Wygaśnięcie sesji po 30 minutach: sprawdzone testem z krótkim czasem życia sesji oraz przez zakończenie sesji po stronie serwera, nie czekaniem 30 minut.
-
-### 16.6 Otwarte pytania do właściciela
-- Czy zatwierdzić ESLint i Prettier jako zależności deweloperskie?
-- Czy i jak zmniejszać zdjęcia (canvas w przeglądarce czy `sharp` na serwerze)?
+### 15.2 Otwarte pytania do właściciela
+- Czy i jak zmniejszać zdjęcia (canvas w przeglądarce czy po stronie serwera)?
 - Czy wprowadzić konkretniejsze komunikaty walidacji (poza sekcją 11)?
 - Czy zrobić commit i w jakim podziale?
-- Czy zaimportować dane z poprzedniej aplikacji (sekcja 15)?
 - Czy rodzaj ma być wymagany (dziś opcjonalny)?
-- Czy dodać `Dockerfile` i `docker-compose.yml` do wdrożenia na VPS (dziś jest tylko opis wdrożenia za proxy w README)?
-- Czy wrócić do pomysłu zdjęć pokazywanych w całości na kartach (zmiana odłożona, patrz 16.3, punkt 19)?
+- Czy wrócić do pomysłu zdjęć pokazywanych w całości na kartach (zmiana odłożona, patrz 15.1, punkt 16)?
+- Czy przenieść figurki startowe z kodu (`SeedRunner`) do migracji bazy?
+- Czy wyłączyć mapy źródłowe frontendu w jarze produkcyjnym?
 
-## 17. Dodatek: kontrakt API (stan faktyczny)
+## 16. Dodatek: kontrakt API
 Interfejs jest wewnętrzny (używa go tylko strona), ale opisany, bo wymagania bezpieczeństwa z sekcji 6 odnoszą się do niego. Wszystkie ścieżki zaczynają się od `/api`. Odpowiedzi to JSON, a błąd ma postać `{ "error": "<kod>" }`. Identyfikatory figurek i zdjęć to UUID (inny format = 404). Sesja to ciasteczko `sid`, a token CSRF trafia w nagłówku `X-CSRF-Token`.
 
 | Metoda i ścieżka | Wymaga | Wejście | Odpowiedź |
@@ -336,13 +288,13 @@ Interfejs jest wewnętrzny (używa go tylko strona), ale opisany, bo wymagania b
 | `POST /angels/:id/images` | sesja, CSRF | surowy plik obrazu | 201 figurka; 404; 409 `photo_limit`; 413; 415 |
 | `DELETE /angels/:id/images/:imageId` | sesja, CSRF | – | 200 figurka; 404; 409 `last_photo` |
 
-Pozostałe zasady: każde żądanie inne niż `GET`/`HEAD` (poza logowaniem), także na nieistniejącą ścieżkę, bez sesji kończy się **401**, a z sesją bez poprawnego tokenu **403**; dopiero potem nieznana ścieżka daje **404**, a zła metoda na istniejącej ścieżce **405**. Strona (pliki statyczne) jest serwowana z katalogu `public/`, a katalog danych nigdy.
+Pozostałe zasady: każde żądanie inne niż `GET`/`HEAD` (poza logowaniem), także na nieistniejącą ścieżkę, bez sesji kończy się **401**, a z sesją bez poprawnego tokenu **403**; dopiero potem nieznana ścieżka daje **404**, a zła metoda na istniejącej ścieżce **405**. Strona (pliki statyczne) jest serwowana z zasobów aplikacji (`static/` w jarze), a katalog danych nigdy.
 
-## 18. Przepisanie na Kotlin, Spring Boot i React (2026-12-29)
+## 17. Stack, pomiary i weryfikacja
 
-Aplikacja została przepisana: backend w **Kotlinie na Spring Boot** (Gradle), frontend w **React i TypeScript** (przejęty z gałęzi `rewrite/ts-monorepo` i dostosowany). Wymagania funkcjonalne (sekcje 4 i 5), bezpieczeństwa (sekcja 6), wygląd (sekcje 7 i 8) i **kontrakt API (sekcja 17) pozostały bez zmian**. Opis architektury: `docs/architecture.md`, decyzje: `docs/adr/`.
+Backend jest w **Kotlinie na Spring Boot** (Gradle), frontend w **React i TypeScript**. Opis architektury: `docs/architecture.md`, decyzje: `docs/adr/`.
 
-### 18.1 Stack i decyzje właściciela
+### 17.1 Stack i decyzje właściciela
 | Obszar | Wybór |
 |---|---|
 | Backend | Kotlin 2.4, Spring Boot 4.2 (Spring MVC, Spring Security 7, Tomcat 11), JDK 21 |
@@ -353,30 +305,29 @@ Aplikacja została przepisana: backend w **Kotlinie na Spring Boot** (Gradle), f
 | Wdrożenie | jeden jar albo obraz Dockera (`Dockerfile`, `docker-compose.yml`) |
 | Pakiet bazowy | `dev.warus.angels` |
 
-Decyzje właściciela z tej sesji: baza **SQLite** (na razie, bez Postgresa), **Spring JDBC zamiast Exposed**, **domyślne ustawienia Spring Boota** i usunięcie celu zasobowego z sekcji 3, **brak ArchUnit** (granice warstw pilnuje konwencja i przegląd), **jeden jar ze zbudowanym frontendem**, obraz Dockera zostaje, domyślny **port 8080**.
+Decyzje właściciela: baza **SQLite** (na razie, bez Postgresa), **Spring JDBC zamiast Exposed**, **domyślne ustawienia Spring Boota** (bez celu zasobowego, sekcja 3), **brak ArchUnit** (granice pilnuje konwencja i przegląd), **jeden jar ze zbudowanym frontendem**, obraz Dockera, domyślny **port 8080**, układ pakietów według typu bez interfejsów z jedną implementacją (ADR 0006).
 
-### 18.2 Zmiany względem sekcji 16.3
-- **Punkt 2 (lint i format):** zastąpione prawdziwymi narzędziami: ESLint i Prettier dla frontendu, Spotless z ktlint dla backendu. Są w CI.
-- **Punkt 9 (brak `Dockerfile`):** `Dockerfile` i `docker-compose.yml` istnieją i zostały zbudowane oraz uruchomione (patrz 18.4).
-- **Punkt 7 (sesje w pamięci):** bez zmian. To sesje serwletowe Tomcata w pamięci procesu; restart wylogowuje.
-- **Punkt 8 (brak importu `angels.json`):** bez zmian.
-- **Starsze bazy (zmiana decyzją właściciela, 2026-12-29):** nie są już przekształcane przy starcie. Dotychczasowa baza i zdjęcia zostały **skasowane na życzenie właściciela**, a cały schemat tworzą wyłącznie migracje Flyway (jedna migracja `V1__create_schema.sql`). Baza bez historii Flyway jest odrzucana przy starcie. To zmienia FR-10 (przekształcanie starszych baz) i punkt 15 z 16.3. Dane z wersji w Node nie są przenoszone (sekcja 15 nadal opisuje format, import nie istnieje).
-- **Format haseł:** bez zmian (`scrypt$N$r$p$…` i `pbkdf2-sha256$…`). Zgodność sprawdzona wektorami wygenerowanymi przez kod Node.
-- **Domyślny port:** 8080 zamiast 3000.
-- **Konta (zmiana 2026-12-29):** domyślny plik kont to `DATA_DIR/users.txt`, tworzony pusty (z szablonem w komentarzach, uprawnienia `rw-------`), gdy go nie ma, żeby start się nie wywalał. Jawnie podany `USERS_FILE` nadal musi istnieć. Zmienna `ANGELS_USERS` została przemianowana na `USERS_INLINE` (stara nazwa nie działa, bez aliasu). W Dockerze znikł secret i plik `users.txt` na hoście. Skutek uboczny: skasowanie `data/` kasuje też konta, a hashe trafiają do kopii zapasowych katalogu danych.
-- **Zmniejszanie zdjęć i miniatury:** nadal odroczone (punkt 1).
+### 17.2 Decyzje wykonawcze
+- **Lint i format:** ESLint i Prettier dla frontendu, Spotless z ktlint dla backendu, w CI.
+- **Docker:** `Dockerfile` i `docker-compose.yml` zbudowane i uruchomione (patrz 17.4). Dane w `./data` montowanym do `/data`.
+- **Sesje:** serwletowe sesje Tomcata w pamięci procesu; restart wylogowuje.
+- **Schemat bazy:** tworzą go wyłącznie migracje Flyway (jedna migracja `V1__create_schema.sql`). Baza bez historii Flyway jest odrzucana przy starcie.
+- **Hasła:** nowe w formacie `scrypt$N$r$p$…` (N=2¹⁵, r=8, p=3, sól 16 B). Format sprawdzono wektorem referencyjnym z niezależnej implementacji.
+- **Konta:** domyślny plik `DATA_DIR/users.txt` jest tworzony pusty (szablon w komentarzach, uprawnienia `rw-------`), gdy go nie ma, żeby start się nie wywalał. Jawnie podany `USERS_FILE` musi istnieć. Konta wprost w `USERS_INLINE`. Skasowanie `data/` kasuje też konta, a hashe trafiają do kopii zapasowych katalogu danych.
+- **Układ pakietów backendu:** według typu klasy (`controller`, `service`, `repository`, `model` itd.), bez interfejsów z jedną implementacją (ADR 0006).
+- **Zmniejszanie zdjęć i miniatury:** odroczone (sekcja 15.1, punkt 1).
 
-### 18.3 Pomiary (bez celu, domyślne ustawienia Spring Boota)
+### 17.3 Pomiary (bez celu, domyślne ustawienia Spring Boota)
 Środowisko: JDK 21 (Corretto), macOS arm64, host bez limitu pamięci, jar uruchomiony przez `java -jar` bez żadnych flag JVM.
 
-| Pomiar | Wynik | Wersja Node (16.4) |
-|---|---|---|
-| Czas do pierwszej odpowiedzi | ok. 2,0 s (Spring raportuje start w 1,6 s) | ok. 275 ms |
-| RSS bezczynnie po starcie | ok. 271 MB | ok. 90 MB |
-| RSS po załadowaniu strony i 18 zdjęć | ok. 272 MB | ok. 92 MB |
-| RSS szczyt przy 3 wgraniach po ok. 5 MB | ok. 318 MB | ok. 107 MB |
+| Pomiar | Wynik |
+|---|---|
+| Czas do pierwszej odpowiedzi | ok. 2,0 s (Spring raportuje start w 1,6 s) |
+| RSS bezczynnie po starcie | ok. 271 MB |
+| RSS po załadowaniu strony i 18 zdjęć | ok. 272 MB |
+| RSS szczyt przy 3 wgraniach po ok. 5 MB | ok. 318 MB |
 
-**W kontenerze z limitem 512 MB** (`docker run --memory=512m`, obraz z `Dockerfile`, bez żadnych flag JVM; wartości z `docker stats`, czyli zużycie cgroup, a nie RSS procesu):
+**W kontenerze z limitem 512 MB** (`docker run --memory=512m`, obraz z `Dockerfile`, bez flag JVM; wartości z `docker stats`, czyli zużycie cgroup, a nie RSS procesu):
 
 | Pomiar | Wynik |
 |---|---|
@@ -385,28 +336,30 @@ Decyzje właściciela z tej sesji: baza **SQLite** (na razie, bez Postgresa), **
 | Po załadowaniu strony i 18 zdjęć | ok. 320 MiB |
 | Po 3 wgraniach po ok. 5 MB | ok. 331 MiB, bez OOM |
 
-Aplikacja mieści się więc w limicie 512 MB z sekcji 3, ale z mniejszym zapasem niż wersja w Node.
+Aplikacja mieści się w limicie 512 MB z sekcji 3.
 
-### 18.4 Co zweryfikowano, a czego nie
+### 17.4 Co zweryfikowano, a czego nie
 **Zweryfikowano uruchomieniem:**
-- Backend: 67 testów (jednostkowe i integracyjne na prawdziwym serwerze, losowy port, katalog tymczasowy): reguły danych, upload, zdjęcia, bezpieczeństwo, limit prób logowania (w tym równoległe), sesje (w tym wygasanie), restart, schemat tworzony wyłącznie migracjami i odrzucanie bazy bez historii Flyway. `./gradlew check` przechodzi.
+- Backend: 70 testów (jednostkowe i integracyjne na prawdziwym serwerze, losowy port, katalog tymczasowy): reguły danych, upload, zdjęcia, bezpieczeństwo, limit prób logowania (w tym równoległe), sesje (w tym wygasanie), restart, konta z pliku, schemat tworzony wyłącznie migracjami i odrzucanie bazy bez historii Flyway. `./gradlew check` przechodzi.
 - Frontend: typecheck, ESLint, Prettier i 63 testy Vitest przechodzą.
-- **Scenariusz Playwright (47 testów, pliki 01…05) przechodzi w prawdziwym Chrome na nowym backendzie** (punkty 1–16 i 18–20 sekcji 13).
-- Wcześniej sprawdzono otwarcie istniejącej bazy (9 figurek, 20 zdjęć) w kopii katalogu. Ta ścieżka została później usunięta (patrz 18.2), a baza skasowana na życzenie właściciela.
-- **Docker:** `docker build --no-cache` przechodzi (Gradle w kontenerze sam pobiera Node i pnpm); kontener działa jako użytkownik bez uprawnień (uid 10001), SQLite działa w kontenerze, uploady i logowanie przechodzą, dane przeżywają restart kontenera, `--hash-password` działa przez `docker run -i`, a `docker compose up` startuje **bez żadnego pliku z kontami** (plik powstaje pusty w katalogu danych `/data` (w compose montowanym z `./data`; osobno sprawdzono montowanie katalogu hosta na Docker Desktop dla macOS: pliki należą do użytkownika hosta i da się je edytować z hosta)); konto dodane jednolinijkowcem `docker compose exec -T angels sh -c 'java -jar /app/angels.jar --hash-password alice >> /data/users.txt'` działa po `docker compose restart angels`. Próby wykonano na osobnych portach i tymczasowych wolumenach, które usunięto.
+- **Scenariusz Playwright (47 testów, pliki 01…05) przechodzi w prawdziwym Chrome** (punkty 1–16 i 18–20 sekcji 13).
+- **Docker:** `docker build --no-cache` przechodzi (Gradle w kontenerze sam pobiera Node i pnpm). Kontener działa jako użytkownik bez uprawnień (uid 10001), SQLite działa w kontenerze, uploady i logowanie przechodzą, dane przeżywają restart. `docker compose up` startuje **bez żadnego pliku z kontami** (plik powstaje pusty w `/data`, w compose montowanym z `./data`; na Docker Desktop dla macOS pliki należą do użytkownika hosta i da się je edytować z hosta). Konto dodane poleceniem `docker compose exec -T angels sh -c 'java -jar /app/angels.jar --hash-password alice >> /data/users.txt'` działa po `docker compose restart angels`. Próby wykonano na osobnych portach i tymczasowych katalogach, które usunięto.
 - Ręcznie (`curl`): kolejność odpowiedzi 401, 403, 404, 405, nagłówki API i zdjęć, ETag i 304 dla strony.
 
 **Nie zweryfikowano:**
 - **Workflow CI** (`.github/workflows/ci.yml`) nie był uruchomiony.
-- Ukryty prompt hasła w terminalu (`System.console()`), także przez `docker compose run` z TTY; przetestowany tylko tryb z potoku.
+- **Polskie brzmienie tekstów** nie przeszło korekty (np. „Brak”/„Dowolny” na listach, „Wyczyść”, „Rodzaj”).
+- Płynność animacji w ruchu (przechył 3D kart, tło na żywo, fala w tytule). Sprawdzono tylko, że animacje startują i się sprzątają.
+- Przeglądarki inne niż Chrome i prawdziwe urządzenie dotykowe (dotyk emulowany).
+- Ukryty prompt hasła w terminalu (`System.console()`), także przez `docker compose exec -it`; przetestowany tylko tryb z potoku.
 - Wygasanie sesji po realnych 30 minutach: sprawdzone przez skrócenie czasu sesji do sekund (hak testowy), nie czekaniem.
-- Przeglądarki inne niż Chrome, urządzenie dotykowe, płynność animacji, polskie brzmienie tekstów (jak w 16.5).
 - Zachowanie za prawdziwym reverse proxy z HTTPS (sprawdzono nagłówki `X-Forwarded-*` w testach, nie nginx).
+- Pomiary w środowisku innym niż macOS (na Linuksie zużycie pamięci może się różnić).
 
-### 18.5 Uwagi o zachowaniu
-- Zakodowany ukośnik w ścieżce (`%2F`) odrzuca zapora Spring Security kodem **400**, zanim żądanie trafi do routingu (wcześniej 404). Efekt bezpieczeństwa ten sam.
-- Czas sesji Tomcat liczy w **pełnych minutach**; `SESSION_MINUTES` musi być liczbą całkowitą (wcześniej mogła być ułamkiem).
-- Token CSRF ma teraz postać UUID; klient traktuje go jako nieprzezroczysty tekst.
+### 17.5 Uwagi o zachowaniu
+- Zakodowany ukośnik w ścieżce (`%2F`) odrzuca zapora Spring Security kodem **400**, zanim żądanie trafi do routingu. Efekt bezpieczeństwa ten sam co przy 404.
+- Czas sesji Tomcat liczy w **pełnych minutach**; `SESSION_MINUTES` musi być liczbą całkowitą.
+- Token CSRF ma postać UUID; klient traktuje go jako nieprzezroczysty tekst.
 - Pliki strony mają silny ETag (z zawartości), `Last-Modified` jest wyłączony (znaczniki czasu w jarze nie opisują zmiany treści).
-- Dane startowe (6 figurek, 18 rysunków SVG) wyeksportowano jednorazowo z dawnego generatora do zasobów `seed/`; generatora w kodzie już nie ma.
-- Mapy źródłowe frontendu (`sourcemap: true` w Vite) trafiają do jara i są publicznie dostępne. Do decyzji, czy je wyłączyć na produkcji.
+- Dane startowe: 6 figurek z 18 rysunkami SVG w zasobach `seed/`.
+- Mapy źródłowe frontendu (`sourcemap: true` w Vite) trafiają do jara i są publicznie dostępne (otwarte pytanie w 15.2).

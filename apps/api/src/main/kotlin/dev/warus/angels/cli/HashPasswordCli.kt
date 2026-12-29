@@ -1,6 +1,6 @@
 package dev.warus.angels.cli
 
-import dev.warus.angels.auth.domain.PasswordHash
+import dev.warus.angels.model.PasswordHash
 
 /**
  * Generator wpisu konta dla pliku kont (`USERS_FILE`, domyślnie `DATA_DIR/users.txt`) lub zmiennej `USERS_INLINE`:
@@ -32,11 +32,12 @@ object HashPasswordCli {
     }
 
     private fun readPassword(): String? {
-        val console = System.console() ?: return System.`in`
-            .readBytes()
-            .toString(Charsets.UTF_8)
-            .removeSuffix("\n")
-            .removeSuffix("\r")
+        val console =
+            System.console() ?: return System.`in`
+                .readBytes()
+                .toString(Charsets.UTF_8)
+                .removeSuffix("\n")
+                .removeSuffix("\r")
         val first = console.readPassword("Hasło: ")?.concatToString() ?: return null
         val again = console.readPassword("Powtórz hasło: ")?.concatToString() ?: return null
         if (first != again) {

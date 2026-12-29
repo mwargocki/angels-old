@@ -1,7 +1,7 @@
 package dev.warus.angels.config
 
-import dev.warus.angels.auth.application.LoginRateLimiter
-import dev.warus.angels.auth.domain.UserAccounts
+import dev.warus.angels.model.UserAccounts
+import dev.warus.angels.service.LoginRateLimiter
 import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
