@@ -1,0 +1,68 @@
+[
+  {
+    "height": 180,
+    "color": "gold",
+    "material": "bronze",
+    "kind": "",
+    "images": [
+      "candle-front.svg",
+      "candle-side.svg",
+      "candle-back.svg"
+    ]
+  },
+  {
+    "height": 165,
+    "color": "blue",
+    "material": "porcelain",
+    "kind": "",
+    "images": [
+      "trumpet-front.svg",
+      "trumpet-side.svg",
+      "trumpet-back.svg"
+    ]
+  },
+  {
+    "height": 170,
+    "color": "green",
+    "material": "wood",
+    "kind": "",
+    "images": [
+      "crook-front.svg",
+      "crook-side.svg",
+      "crook-back.svg"
+    ]
+  },
+  {
+    "height": 175,
+    "color": "red",
+    "material": "glass",
+    "kind": "",
+    "images": [
+      "flame-front.svg",
+      "flame-side.svg",
+      "flame-back.svg"
+    ]
+  },
+  {
+    "height": 200,
+    "color": "silver",
+    "material": "marble",
+    "kind": "",
+    "images": [
+      "sword-front.svg",
+      "sword-side.svg",
+      "sword-back.svg"
+    ]
+  },
+  {
+    "height": 60,
+    "color": "pink",
+    "material": "plaster",
+    "kind": "",
+    "images": [
+      "harp-front.svg",
+      "harp-side.svg",
+      "harp-back.svg"
+    ]
+  }
+]

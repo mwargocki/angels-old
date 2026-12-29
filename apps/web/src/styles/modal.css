@@ -1,0 +1,81 @@
+/* Okna modalne (logowanie, edycja, potwierdzenie). Podgląd pełnoekranowy ma własny plik modułu. */
+
+dialog {
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+.modal {
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 22px 22px 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(24, 16, 58, 0.82);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  overflow: auto;
+}
+
+.modal-wide {
+  width: min(620px, calc(100vw - 24px));
+}
+
+.modal::backdrop {
+  background: rgba(5, 4, 20, 0.7);
+  backdrop-filter: blur(8px);
+}
+
+.modal h2 {
+  margin-bottom: 14px;
+  color: var(--gold);
+}
+
+.modal .field {
+  margin-bottom: 14px;
+}
+
+.modal .form-grid {
+  margin-bottom: 8px;
+}
+
+.modal-text {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Zostaje przy dolnej krawędzi, gdy wysokie okno się przewija, więc "Zapisz" jest zawsze w zasięgu. */
+.modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 16px 0 22px;
+  background: linear-gradient(to bottom, rgba(24, 16, 58, 0), rgba(24, 16, 58, 0.96) 35%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal[open] {
+    animation: modal-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .modal[open]::backdrop {
+    animation: fade-in 0.28s ease;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

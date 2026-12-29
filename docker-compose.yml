@@ -1,0 +1,21 @@
+# Uruchomienie: docker compose up --build
+# Dane (baza, zdjęcia i plik kont users.txt) leżą w katalogu ./data obok tego pliku, tak samo jak przy uruchomieniu
+# lokalnym. Nie uruchamiaj naraz kontenera i lokalnego `java -jar` na tym samym katalogu.
+# Aplikacja tworzy users.txt pusty przy pierwszym starcie, więc `up` działa od razu (galeria jest wtedy tylko do odczytu).
+# Dodanie konta (konta są czytane przy starcie, więc potem restart):
+#   printf '%s' 'TWOJE_HASLO' | docker compose exec -T angels sh -c 'java -jar /app/angels.jar --hash-password alice >> /data/users.txt'
+#   docker compose restart angels
+services:
+  angels:
+    build: .
+    image: angels:local
+    restart: unless-stopped
+    ports:
+      # Tylko lokalnie; publiczny ruch ma iść przez reverse proxy z HTTPS (patrz README).
+      - '127.0.0.1:8080:8080'
+    environment:
+      # Za proxy kończącym HTTPS ustaw COOKIE_SECURE=true i TRUST_PROXY=true.
+      COOKIE_SECURE: 'false'
+      TRUST_PROXY: 'false'
+    volumes:
+      - ./data:/data

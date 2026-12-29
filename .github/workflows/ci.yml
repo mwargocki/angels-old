@@ -5,15 +5,62 @@ on:
   pull_request:
 
 jobs:
-  test:
+  backend:
+    name: Backend i jar z frontendem (JDK 21)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: ['22.x', '24.x']
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # `check` buduje też frontend (Gradle pobiera Node i pnpm) i uruchamia testy z test CSP strony.
+      - run: ./gradlew check bootJar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: angels-jar
+          path: apps/api/build/libs/angels.jar
+          if-no-files-found: error
+
+  frontend:
+    name: Frontend (sprawdzenie i testy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-      - run: npm run check
-      - run: npm test
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+
+  e2e:
+    name: Testy e2e (Playwright)
+    needs: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - uses: actions/download-artifact@v4
+        with:
+          name: angels-jar
+          path: apps/api/build/libs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @angels/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @angels/web e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/test-results

@@ -1,0 +1,115 @@
+/* Lista z polami wyboru: <details>, który wygląda jak <select>. */
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 6, 30, 0.55);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dropdown > summary::after {
+  content: '▾';
+  color: var(--gold);
+  transition: transform 0.2s;
+}
+
+.dropdown[open] > summary {
+  border-color: var(--gold);
+}
+
+.dropdown[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.dropdown > summary.invalid {
+  border-color: var(--danger);
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 220px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(24, 16, 58, 0.97);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.filter {
+  margin: 6px 0 4px;
+}
+
+.options {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+}
+
+.check :global(.swatch) {
+  margin-right: 0;
+}
+
+.empty {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.add {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px dashed var(--gold-deep);
+  border-radius: 10px;
+  background: rgba(243, 201, 105, 0.08);
+  color: var(--gold);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.add:hover {
+  background: rgba(243, 201, 105, 0.18);
+}

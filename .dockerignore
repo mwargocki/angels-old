@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.gradle
+**/.gradle
+**/build
+**/node_modules
+**/dist
+data
+apps/web/.e2e-data
+apps/web/test-results
+apps/web/playwright-report
+users.txt
+.env

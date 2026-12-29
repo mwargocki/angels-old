@@ -1,0 +1,11 @@
+dist
+coverage
+node_modules
+pnpm-lock.yaml
+data
+docs/prd.md
+build
+.gradle
+
+# Backend (Kotlin): formatowanie pilnuje Spotless/ktlint
+apps/api

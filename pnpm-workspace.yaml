@@ -1,0 +1,6 @@
+packages:
+  - apps/web
+
+# pnpm 10 blokuje skrypty instalacyjne zależności. Tu pozwalamy tylko tym, które ich potrzebują.
+onlyBuiltDependencies:
+  - esbuild

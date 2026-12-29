@@ -1,0 +1,43 @@
+# Konfiguracja wyłącznie przez zmienne środowiskowe (nazwy takie same jak w poprzedniej wersji aplikacji).
+server:
+  port: ${PORT:8080}
+  address: ${HOST:127.0.0.1}
+  shutdown: graceful
+  error:
+    whitelabel:
+      enabled: false
+  servlet:
+    session:
+      # Czas nieaktywności; Tomcat liczy w pełnych minutach.
+      timeout: ${SESSION_MINUTES:30}m
+      cookie:
+        name: sid
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+  tomcat:
+    # Po odrzuceniu zbyt dużego zdjęcia serwer dokańcza odczyt (do 64 MB), żeby klient dostał 413, a nie zerwane połączenie.
+    max-swallow-size: 64MB
+
+spring:
+  application:
+    name: angels
+  main:
+    banner-mode: off
+  servlet:
+    multipart:
+      enabled: false
+  web:
+    resources:
+      cache:
+        use-last-modified: false
+        cachecontrol:
+          no-cache: true
+
+angels:
+  data-dir: ${DATA_DIR:data}
+  max-photo-mb: ${MAX_PHOTO_MB:5}
+  cookie-secure: ${COOKIE_SECURE:false}
+  trust-proxy: ${TRUST_PROXY:false}
+  users-file: ${USERS_FILE:}
+  users-inline: ${USERS_INLINE:}
