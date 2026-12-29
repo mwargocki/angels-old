@@ -159,9 +159,9 @@ Motyw **ciemny, „niebiański”**: granatowo-fioletowe tło, złote akcenty, s
 | `ANGELS_USERS` | – | konta wprost (pary `login:hash` oddzielone spacją lub przecinkiem); wpisy z `USERS_FILE` mają pierwszeństwo |
 
 - **Układ katalogu danych:** `angels.db` (SQLite: figurki, kolejność zdjęć, flaga danych startowych), `images/` (pliki zdjęć nazwane losowym identyfikatorem, nigdy nadpisywane) i `tmp/` (pliki robocze uploadu, czyszczone przy starcie).
-- **Uruchomienie:** `npm start`. Przy starcie serwer wypisuje adres, czas gotowości, katalog danych i liczbę kont, a **ostrzega, gdy nie ma żadnego konta** (galeria tylko do odczytu). Przy `SIGINT`/`SIGTERM` zamyka serwer i bazę. Przy starcie: tworzy katalog danych, czyści `tmp/`, dodaje dane startowe (tylko za pierwszym razem) i uzupełnia starszy schemat bazy.
-- **Polecenia:** `npm run hash-password -- <login>` (ukryty prompt albo hasło ze standardowego wejścia; wypisuje linię `login:hash`), `npm test`, `npm run check`, `npm run e2e` (scenariusz z sekcji 13 w Chrome), `npm run measure` (czas startu i pamięć).
-- **Wdrożenie:** brak `Dockerfile` (patrz 16.3, punkt 9). Aplikacja to jeden proces Node ≥ 22.13 za proxy z HTTPS, z jednym katalogiem danych.
+- **Uruchomienie:** `pnpm dev` (rozwój) albo `pnpm start` (produkcja), patrz 16.7. Przy starcie serwer wypisuje adres, czas gotowości, katalog danych i liczbę kont, a **ostrzega, gdy nie ma żadnego konta** (galeria tylko do odczytu). Przy `SIGINT`/`SIGTERM` zamyka serwer i bazę. Przy starcie: tworzy katalog danych, czyści `tmp/`, dodaje dane startowe (tylko za pierwszym razem) i stosuje migracje bazy.
+- **Polecenia:** `pnpm hash-password <login>` (ukryty prompt albo hasło ze standardowego wejścia; wypisuje linię `login:hash`), `pnpm test`, `pnpm check` (typy, ESLint, Prettier), `pnpm e2e` (scenariusz z sekcji 13 w prawdziwej przeglądarce, Playwright).
+- **Wdrożenie:** `Dockerfile` i `docker-compose.yml` (jeden kontener, dane w wolumenie `/data`) albo jeden proces Node ≥ 22.13 za proxy z HTTPS, z jednym katalogiem danych.
 - **Kopia zapasowa** = skopiowanie katalogu danych (opisz w README). **Nie uruchamiaj dwóch instancji na jednym katalogu danych.**
 - **HTTPS:** aplikacja ma działać za proxy z HTTPS; opisz konfigurację ciasteczka `Secure` i zaufanego proxy.
 
@@ -227,7 +227,7 @@ Uruchom aplikację na **własnym porcie i z własnym, tymczasowym katalogiem dan
 5. Frontend: preferencja właściciela to **zwykły HTML/CSS/JS podzielony na moduły, bez kroku budowania**. Użyj frameworka UI tylko, jeśli uzasadnisz korzyść wobec kosztu (build, zależności, rozmiar).
    Przedstaw 2–3 kandydatów w tabeli (pamięć, start, wdrożenie, ilość kodu, ryzyka), **zaznaczając, co jest zmierzone, a co szacowane**, i poczekaj na decyzję.
 
-**Decyzja właściciela (2026-12-23): Node.js + SQLite + zwykły HTML/CSS/JS.** Rozważane: A) Node.js, B) Kotlin + Ktor, C) Java 21 z biblioteką standardową. Wybrano A jako najlżejszy i najszybciej startujący. Zależności: **zero** (wbudowane `node:http`, `node:sqlite`, `node:crypto`), więc nie ma nic do akceptacji w tym zakresie. Szczegóły w sekcji 16.
+**Decyzja właściciela (2026-12-23): Node.js + SQLite + zwykły HTML/CSS/JS.** *(Zmieniona 2026-12-29: patrz 16.7, przepisanie na TypeScript, React i Fastify.)* Rozważane: A) Node.js, B) Kotlin + Ktor, C) Java 21 z biblioteką standardową. Wybrano A jako najlżejszy i najszybciej startujący. Zależności: **zero** (wbudowane `node:http`, `node:sqlite`, `node:crypto`), więc nie ma nic do akceptacji w tym zakresie. Szczegóły w sekcji 16.
 
 ### 14.3 Kolejność prac
 1. Szkielet, konfiguracja, lint/format/test w CI, README z uruchomieniem.
@@ -261,7 +261,7 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 **Scenariusz akceptacyjny (sekcja 13):** punkty 1–16 oraz 18–20 wykonane automatycznie w prawdziwym Chrome (`npm run e2e`, 210 z 210 sprawdzeń, razem z punktami 19 i 20). Punkt 17 (zasoby) zmierzony częściowo, patrz 16.4.
 
 ### 16.2 Wybrany stack i konfiguracja
-- Node.js ≥ 22.13, SQLite przez wbudowane `node:sqlite`, bez zależności npm. Frontend: moduły ES, bez kroku budowania.
+- *Stan sprzed 2026-12-29; aktualny stack opisuje 16.7.* Node.js ≥ 22.13, SQLite przez wbudowane `node:sqlite`, bez zależności npm. Frontend: moduły ES, bez kroku budowania.
 - Dane w jednym katalogu `DATA_DIR` (`angels.db` i `images/`). Konta w pliku `USERS_FILE` lub zmiennej `ANGELS_USERS`, hasła jako `scrypt` (kompatybilne ze starym formatem `pbkdf2-sha256`).
 - Konfigurowalne: `PORT`, `HOST`, `DATA_DIR`, `MAX_PHOTO_MB`, `SESSION_MINUTES`, `COOKIE_SECURE`, `TRUST_PROXY`.
 
@@ -315,6 +315,27 @@ Wszystkie wymagania funkcjonalne FR-1…FR-10, reguły danych (sekcja 5), wymaga
 - Czy rodzaj ma być wymagany (dziś opcjonalny)?
 - Czy dodać `Dockerfile` i `docker-compose.yml` do wdrożenia na VPS (dziś jest tylko opis wdrożenia za proxy w README)?
 - Czy wrócić do pomysłu zdjęć pokazywanych w całości na kartach (zmiana odłożona, patrz 16.3, punkt 19)?
+
+### 16.7 Przepisanie na TypeScript, React i Fastify (2026-12-29)
+Na prośbę właściciela cała aplikacja została przepisana na nowoczesny stack, z zachowaniem funkcji, wyglądu i kontraktu API (sekcja 17). Podstawowym celem była też nauka Reacta i TypeScriptu, więc struktura jest opisana w [`docs/architecture.md`](../docs/architecture.md).
+
+**Stack:** monorepo pnpm (`apps/api`, `apps/web`, `packages/shared`); TypeScript `strict`; backend Fastify 5 z walidacją Zod, Drizzle ORM i SQLite (`better-sqlite3`); frontend React 19, Vite, TanStack Query, React Hook Form, React Router, CSS Modules; testy Vitest, Testing Library i Playwright; ESLint (flat config) i Prettier; Docker i GitHub Actions.
+
+**Decyzje:**
+1. **Fastify zamiast NestJS.** Około 10 endpointów i własny potok zabezpieczeń lepiej mapują się na hooki i pluginy Fastify. Warstwy trasa, serwis i repozytorium zostały jawnie.
+2. **SQLite + Drizzle.** Schemat odpowiada poprzedniej bazie, więc istniejące `data/angels.db` działa bez migracji danych (migracja bazowa ma `IF NOT EXISTS`).
+3. **Kontrakt w jednym miejscu.** Schematy Zod w `packages/shared` walidują żądania w API i formularze we frontendzie, a typy z nich wynikają.
+4. **Pełna parytetowość funkcji i wyglądu.** Zachowane są wszystkie funkcje FR-1…FR-10, animacje, tło na żywo i polskie teksty. Potwierdzono to porównaniem zrzutów ekranu starej i nowej wersji oraz przeniesieniem testów zachowań.
+5. **Poprawki wzmacniające względem poprzedniej wersji:** walidacja pól po stronie klienta tym samym schematem co API (konkretne komunikaty zamiast „HTTP 400”), lepsze cache zasobów z hashem w nazwie, bezzależnościowy sterownik Chrome zastąpiony Playwrightem.
+
+**Odstępstwa od poprzedniej wersji:**
+- **Starsze formaty bazy** (bez kolumny `kind` albo z kolumną `kinds`) nie są już uaktualniane automatycznie. Taka baza kończy start czytelnym błędem. Lokalna baza w `data/` ma już nowy format i została sprawdzona.
+- **Sesje i limiter prób** nadal są w pamięci procesu (jedna instancja na katalog danych).
+- Kod poprzedniej wersji został usunięty z drzewa roboczego, ale jest w historii git (commity sprzed przepisania).
+
+**Testy automatyczne:** Vitest (schematy, API na prawdziwym serwerze, logika i komponenty frontendu) oraz Playwright (przepływy z sekcji 13: gość, logowanie i limit prób, dodawanie, edycja, listy wyboru, walidacja, usuwanie, wygaśnięcie sesji, podgląd, bezpieczeństwo w przeglądarce, układ 360 px, ograniczony ruch, cache zdjęć). Liczby: patrz `pnpm test` i `pnpm e2e`.
+
+**Czego nie zweryfikowano:** obraz Dockera (budowanie wymagało logowania do Docker Desktop, więc sprawdzono tylko układ plików przez `pnpm deploy --prod`); działanie workflow CI (brak zdalnego repo); zrzuty ekranu porównano w Chrome na macOS.
 
 ## 17. Dodatek: kontrakt API (stan faktyczny)
 Interfejs jest wewnętrzny (używa go tylko strona), ale opisany, bo wymagania bezpieczeństwa z sekcji 6 odnoszą się do niego. Wszystkie ścieżki zaczynają się od `/api`. Odpowiedzi to JSON, a błąd ma postać `{ "error": "<kod>" }`. Identyfikatory figurek i zdjęć to UUID (inny format = 404). Sesja to ciasteczko `sid`, a token CSRF trafia w nagłówku `X-CSRF-Token`.

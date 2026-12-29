@@ -1,18 +1,35 @@
 {
   "name": "angel-gallery",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Angel Gallery: a small gallery of angel figurines with turntable photos",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.28.1",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test",
-    "check": "node tools/check.js",
-    "hash-password": "node tools/hash-password.js",
-    "e2e": "node e2e/scenario.js",
-    "measure": "node e2e/resources.js"
+    "dev": "pnpm --parallel --filter @angels/api --filter @angels/web dev",
+    "start": "pnpm build && pnpm --filter @angels/api start",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "test": "vitest run",
+    "e2e": "pnpm build && pnpm --filter @angels/web e2e",
+    "hash-password": "pnpm --filter @angels/api hash-password"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
   }
 }

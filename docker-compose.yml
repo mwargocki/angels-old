@@ -1,0 +1,21 @@
+# Uruchomienie: docker compose up --build
+# Konta ustaw w pliku .env (patrz .env.example), np. ANGELS_USERS=alice:scrypt$...
+# Uwaga: znak $ w wartościach pliku .env dla Compose zapisz jako $$.
+services:
+  angels:
+    build: .
+    ports:
+      - '3000:3000'
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Za reverse proxy z HTTPS ustaw TRUST_PROXY=1 i COOKIE_SECURE=1 w .env.
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+    volumes:
+      - angels-data:/data
+    restart: unless-stopped
+
+volumes:
+  angels-data:

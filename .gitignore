@@ -51,3 +51,8 @@ uploads/
 *.db
 *.sqlite
 *.sqlite3
+
+# Testy e2e
+.e2e-data/
+playwright-report/
+test-results/

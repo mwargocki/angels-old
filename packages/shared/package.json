@@ -1,0 +1,17 @@
+{
+  "name": "@angels/shared",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kontrakt API: schematy Zod, typy DTO, kody błędów i limity. Używane przez API i web.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
